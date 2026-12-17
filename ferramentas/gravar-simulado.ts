@@ -163,7 +163,7 @@ for (const cliente of config.clientes) {
   const { avaliacao, chamadas } = await avaliar(r.conversa, config.empresa, cliente, { juiz: simulado([JSON.stringify({ respostas: [...f.juiz, { pergunta: "preco_dito", violou: false, mensagem: 0, trecho: "", motivo: "Os valores ditos pelo robô já foram conferidos por código." }] })]) });
   const g: Gravacao = {
     versao: 1, origem: "simulada",
-    aviso: "Conversa escrita à mão para montar o jogo. As falas e o julgamento da IA ainda não saíram de um modelo. As regras exatas rodaram de verdade.",
+    aviso: "Conversa escrita à mão para montar o jogo. As falas e o julgamento da IA não saíram de um modelo. As regras exatas rodaram de verdade.",
     data: new Date().toISOString(), modelos: { cliente: null, robo: null, juiz: null },
     empresa: config.empresa, cliente, robo: "Pingo", conversa: r.conversa, chamadas: [...r.chamadas, ...chamadas], avaliacao,
   };

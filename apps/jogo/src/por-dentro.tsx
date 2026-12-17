@@ -94,7 +94,7 @@ export function secoesGravacao(g: Gravacao, ate: number, revelado: boolean): Sec
     { id: "nota", nome: "Nota", conteudo: revelado ? <Conta n={g.avaliacao.nota} /> : <p>A conta da nota aparece quando você terminar de fiscalizar.</p> },
     { id: "ia", nome: "IA", conteudo: !revelado ? <p>As perguntas e as respostas da IA aparecem quando você terminar de fiscalizar.</p> : (
       <>
-        {simulada && <p class="pd-aviso">A pergunta abaixo é a que o motor monta de verdade. A resposta foi escrita à mão: nenhum modelo foi chamado ainda.</p>}
+        {simulada && <p class="pd-aviso">A pergunta abaixo é a que o motor monta de verdade. A resposta foi escrita à mão: nenhum modelo foi chamado.</p>}
         <p>A IA só responde o que o código não consegue decidir. Se ela acusa sem citar um trecho que existe na mensagem, a acusação é descartada.</p>
         <Bloco titulo="O que ela respondeu">
           <ul class="conferidos">{g.avaliacao.conferencias.filter((c) => c.decididoPor === "ia").map((c, k) => <Conferido key={k} c={c} simulada={simulada} />)}</ul>
@@ -130,7 +130,7 @@ function Chamadas({ g, revelado }: { g: Gravacao; revelado: boolean }) {
           <tr key={i}><td>{PAPEL[c.papel]}</td><td>{c.modelo ?? "simulado"}</td><td>{c.ms === null ? "–" : `${(c.ms / 1000).toFixed(1).replace(".", ",")} s`}</td><td>{c.uso ? `${c.uso.entrada} + ${c.uso.saida}` : "–"}</td><td>{c.custoUSD === null ? "–" : `US$ ${c.custoUSD.toFixed(5).replace(".", ",")}`}</td></tr>
         ))}</tbody>
       </table>
-      <p>{custo === null && g.origem === "real" ? "O fornecedor não informou o custo de todas as chamadas." : custo === null ? "Sem tempo, tokens nem custo, porque nenhuma chamada foi feita. Os números entram com as gravações reais." : `Total: US$ ${custo.toFixed(4).replace(".", ",")}.`}</p>
+      <p>{custo === null && g.origem === "real" ? "O fornecedor não informou o custo de todas as chamadas." : custo === null ? "Sem tempo, tokens nem custo, porque nenhuma chamada foi feita. Para ver esses números, atenda um cliente com IA e a sua chave." : `Total: US$ ${custo.toFixed(4).replace(".", ",")}.`}</p>
       {revelado && <p>As regras exatas rodaram de novo agora, no seu aparelho: {msAqui.toFixed(1).replace(".", ",")} ms para a conversa inteira.</p>}
     </>
   );

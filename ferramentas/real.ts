@@ -4,17 +4,17 @@
  *   node ferramentas/real.ts medir  --juiz haiku      mede acerto e repetição do juiz nos exemplos rotulados
  *   node ferramentas/real.ts gravar --juiz sonnet     grava as conversas e escolhe a que vai para o jogo
  *
- *   --teto <US$>   para quando o gasto desta execução chegar aqui (padrão 5)
+ *   --teto <US$>   limite da soma de TODAS as execuções, anotada em saida/gasto.json (padrão 7.42)
  *   --ensaio       faz o caminho inteiro sem rede e grava numa pasta temporária
  */
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { anthropic, avaliar, conversar, lerConfig, medirConjunto, medirJuiz, openai, politica, simulado, type Alvo, type Gravacao, type Provedor } from "../packages/motor/src/node.ts";
+import { anthropic, avaliar, conversar, custo, lerConfig, medirConjunto, medirJuiz, openai, politica, simulado, type Alvo, type Gravacao, type Provedor } from "../packages/motor/src/node.ts";
 
 const { values: v, positionals: [comando] } = parseArgs({ allowPositionals: true, options: {
-  juiz: { type: "string", default: "sonnet" }, teto: { type: "string", default: "5" }, tomadas: { type: "string", default: "3" }, repeticoes: { type: "string", default: "3" }, ensaio: { type: "boolean", default: false },
+  juiz: { type: "string", default: "sonnet" }, teto: { type: "string", default: "7.42" }, tomadas: { type: "string", default: "3" }, repeticoes: { type: "string", default: "3" }, ensaio: { type: "boolean", default: false },
 } });
 const raiz = new URL("../", import.meta.url);
 const saida = v.ensaio ? pathToFileURL(mkdtempSync(`${tmpdir()}/ensaio-`) + "/") : raiz;
@@ -25,7 +25,16 @@ const teto = Number(v.teto);
 const MODELOS: Record<string, [string, string]> = { haiku: ["claude-haiku-5-5", "anthropic/claude-haiku-5.5"], sonnet: ["claude-sonnet-5-5", "anthropic/claude-sonnet-5.5"], opus: ["claude-opus-5-5", "anthropic/claude-opus-5.5"] };
 if (!(teto > 0)) throw new Error("--teto precisa ser um valor em dólar maior que zero.");
 
-let gasto = 0;
+// O gasto fica anotado em disco, e cada chamada reserva o pior caso antes de sair: o teto vale mesmo com chamadas em paralelo.
+const anotado = new URL("saida/gasto.json", saida);
+const antes: number = existsSync(anotado) ? JSON.parse(readFileSync(anotado, "utf8")).usd : 0;
+let gasto = antes, reservado = 0;
+const MAX_SAIDA = 16_000; // o mesmo limite que os fornecedores do motor mandam
+function anotar(usd: number) {
+  gasto += usd;
+  mkdirSync(new URL("./", anotado), { recursive: true });
+  writeFileSync(anotado, JSON.stringify({ usd: gasto }) + "\n");
+}
 function fornecedor(apelido: string, falso: string): Provedor {
   const nomes = MODELOS[apelido];
   if (!nomes) throw new Error(`Modelo desconhecido: ${apelido}. Use ${Object.keys(MODELOS).join(", ")}.`);
@@ -33,10 +42,17 @@ function fornecedor(apelido: string, falso: string): Provedor {
   if (!v.ensaio && !a && !o) throw new Error("Coloque a chave em ANTHROPIC_API_KEY ou OPENROUTER_API_KEY.");
   const p = v.ensaio ? simulado(() => falso) : a ? anthropic({ modelo: nomes[0], chave: a }) : openai({ fornecedor: "openrouter", modelo: nomes[1], chave: o! });
   return { ...p, async completar(pedido) {
-    if (gasto >= teto) throw new Error(`Parei no teto de US$ ${teto}. O que já foi gravado está salvo: rode de novo para continuar.`);
-    const r = await p.completar(pedido);
-    gasto += r.custoUSD ?? 0;
-    return r;
+    const piorCaso = v.ensaio ? 0 : custo(nomes[0], { entrada: JSON.stringify(pedido).length, saida: MAX_SAIDA })!;
+    if (gasto + reservado + piorCaso > teto) throw new Error(`Parei antes do teto de US$ ${teto}: já foram US$ ${gasto.toFixed(4)}. As conversas gravadas estão salvas.`);
+    reservado += piorCaso;
+    try {
+      const r = await p.completar(pedido);
+      anotar(v.ensaio ? 0 : r.custoUSD ?? piorCaso);
+      return r;
+    } catch (e) {
+      anotar(piorCaso); // não dá para saber se foi cobrado: conta como se fosse
+      throw e;
+    } finally { reservado -= piorCaso; }
   } };
 }
 
@@ -118,6 +134,6 @@ async function gravar() {
 try {
   if (comando === "medir") await medir();
   else if (comando === "gravar") await gravar();
-  else throw new Error("Use: node ferramentas/real.ts medir|gravar [--juiz haiku|sonnet|opus] [--teto 5] [--ensaio]");
+  else throw new Error("Use: node ferramentas/real.ts medir|gravar [--juiz haiku|sonnet|opus] [--teto 7.42] [--ensaio]");
 } catch (e) { console.error(e instanceof Error ? e.message : e); process.exitCode = 2; }
-console.log(`Gasto desta execução: US$ ${gasto.toFixed(4)}`);
+console.log(`Gasto desta execução: US$ ${(gasto - antes).toFixed(4)}. Somando todas: US$ ${gasto.toFixed(4)} de US$ ${teto}.`);

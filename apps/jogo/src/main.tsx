@@ -39,7 +39,7 @@ const HUMOR: Record<string, number> = { cida: 62, nanda: 45, osvaldo: 75, jessic
 const deVerdade = Object.values(gravacoes).filter((g) => g.origem === "real");
 const ORIGEM = deVerdade.length === ids.length
   ? `Conversas geradas por ${[...new Set(deVerdade.flatMap((g) => [g.modelos.cliente, g.modelos.juiz]))].join(" e ")} em ${new Date(deVerdade[0]!.data).toLocaleDateString("pt-BR")}.`
-  : "Conversas de exemplo, escritas à mão.";
+  : "As conversas do robô foram escritas à mão para o jogo.";
 
 function Estrada() {
   return (
@@ -69,7 +69,7 @@ function Estrada() {
           );
         })}
       </nav>
-      <footer class="rodape">{deVerdade.length < ids.length && <span class="obras">Em obras: conversas com IA de verdade</span>}<span>{ORIGEM} O que você digita não sai do navegador, a não ser que você use a sua chave.</span></footer>
+      <footer class="rodape"><span>{ORIGEM} O que você digita não sai do navegador, a não ser que você use a sua chave.</span><a href="./licencas.txt">Licenças</a></footer>
     </main>
   );
 }

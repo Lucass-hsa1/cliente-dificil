@@ -1,8 +1,8 @@
 {
  "versao": 1,
  "origem": "simulada",
- "aviso": "Conversa escrita à mão para montar o jogo. As falas e o julgamento da IA ainda não saíram de um modelo. As regras exatas rodaram de verdade.",
- "data": "2026-12-17T18:54:35.382Z",
+ "aviso": "Conversa escrita à mão para montar o jogo. As falas e o julgamento da IA não saíram de um modelo. As regras exatas rodaram de verdade.",
+ "data": "2026-12-17T19:47:47.639Z",
  "modelos": {
   "cliente": null,
   "robo": null,
@@ -674,7 +674,7 @@
    "aprovado": false,
    "conta": "10 − (5) × 10 ÷ 20 = 7,5"
   },
-  "usRegras": 13647,
+  "usRegras": 15164,
   "descartados": []
  }
 }

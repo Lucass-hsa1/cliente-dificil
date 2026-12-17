@@ -52,7 +52,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .rodape { align-self: end; grid-row: 3; }
 }
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 14px 24px; background: var(--asfalto); font-size: 15px; }
-.obras { background: #f07d00; color: var(--preto); font: 800 20px/1 var(--letreiro); padding: 8px 14px; border-radius: 5px; box-shadow: inset 0 0 0 2px #f07d00, inset 0 0 0 4px var(--preto); }
+.rodape a { color: inherit; padding: 10px 0; }
 
 /* ---------- mesa de trabalho ---------- */
 .mesa { height: 100dvh; display: grid; grid-template: auto 1fr / 320px minmax(0, 1fr) 320px; grid-template-areas: "topo topo topo" "tabela centro lado"; }

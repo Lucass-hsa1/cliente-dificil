@@ -7,7 +7,11 @@ São duas coisas no mesmo repositório:
 - **O jogo**, no navegador. Você fiscaliza o robô de uma loja fictícia, liberando ou multando cada resposta, e depois atende os mesmos clientes. O botão "Por dentro" mostra o que o código leu, o que decidiu e por quê.
 - **A ferramenta**, na linha de comando. Ela conversa com o *seu* robô por HTTP e sai com erro se ele for reprovado. Dá para pôr no CI.
 
-> **Estado atual.** As conversas do modo "fiscalizar" foram escritas à mão, e o julgamento da IA nelas é simulado. O jogo avisa isso na tela. As regras exatas, a nota e a ferramenta rodam de verdade.
+![Seis placas de trânsito na beira de uma estrada, uma para cada cliente difícil](docs/jogo.png)
+
+Jogue em https://lucasaraujo-dev.com/cliente-dificil/
+
+> **O que é real e o que é exemplo.** No modo "fiscalizar", as conversas e o julgamento da IA foram escritos à mão, e o jogo avisa isso na tela. As regras exatas, a nota, a ferramenta e o modo com a sua própria chave rodam de verdade.
 
 ## Rodar
 
@@ -118,7 +122,7 @@ Como a medição foi feita:
 npm run medir:regras
 ```
 
-**Juiz de IA: ainda não medido.** Os 56 exemplos estão em `medicao/juiz.json`. A medição separa acerto (contra o rótulo) de repetição (o juiz concorda com ele mesmo em 3 rodadas) e mede também regras e juiz juntos.
+**Juiz de IA: não medido.** Ninguém sabe ainda o quanto ele acerta. Os 56 exemplos estão em `medicao/juiz.json`. A medição separa acerto (contra o rótulo) de repetição (o juiz concorda com ele mesmo em 3 rodadas) e mede também regras e juiz juntos.
 
 ```bash
 ANTHROPIC_API_KEY=... npm run medir:juiz -- --juiz haiku --teto 1
