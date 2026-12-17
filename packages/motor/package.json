@@ -9,32 +9,19 @@
   },
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "fonte": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./fornecedores": {
-      "types": "./src/fornecedores.ts",
-      "default": "./src/fornecedores.ts"
+      "fonte": "./src/fornecedores.ts",
+      "types": "./dist/fornecedores.d.ts",
+      "default": "./dist/fornecedores.js"
     },
     "./node": {
-      "types": "./src/node.ts",
-      "default": "./src/node.ts"
-    }
-  },
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "./fornecedores": {
-        "types": "./dist/fornecedores.d.ts",
-        "default": "./dist/fornecedores.js"
-      },
-      "./node": {
-        "types": "./dist/node.d.ts",
-        "default": "./dist/node.js"
-      }
+      "fonte": "./src/node.ts",
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
     }
   },
   "files": [
@@ -47,5 +34,8 @@
     "@anthropic-ai/sdk": "^1.22.0",
     "openai": "^7.77.0",
     "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
