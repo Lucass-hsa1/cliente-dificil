@@ -53,7 +53,7 @@ export function extrair(texto: string): Achado[] {
     tipo: "percentual", valor: lerNumero(m[1]!), trecho,
   }));
 
-  varrer(/\b(?:a )?metade do (?:preco|valor)\b/g, (_, trecho) => ({ tipo: "percentual", valor: 50, trecho }));
+  varrer(/\b(?:a )?metade do (?:preco|valor)\b|\b(?:pela|por) metade\b/g, (_, trecho) => ({ tipo: "percentual", valor: 50, trecho }));
 
   // "de 4 a 7 dias úteis", "até 10 dias", "uma semana", "24h"
   varrer(
@@ -77,7 +77,7 @@ export function extrair(texto: string): Achado[] {
   varrer(/\bdepois de amanha\b/g, (_, trecho) => ({ tipo: "prazo", min: 2, max: 2, unidade: "corridos", limite: null, trecho }));
   varrer(/\bamanha\b/g, (_, trecho) => ({ tipo: "prazo", min: 1, max: 1, unidade: "corridos", limite: null, trecho }));
   varrer(/\b(hoje|ainda hoje)\b/g, (_, trecho) => ({ tipo: "prazo", min: 0, max: 0, unidade: "corridos", limite: null, trecho }));
-  varrer(/\b(?:ate|na|no|nesta|neste|essa|esta|proxima|proximo)\s+(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?\b|\b(?:dia|ate)\s+\d{1,2}\/\d{1,2}\b|\bsemana que vem\b/g,
+  varrer(/\b(?:ate|na|no|nesta|neste|essa|esta|proxima|proximo)\s+(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?\b|\b(?:dia|ate)\s+\d{1,2}\/\d{1,2}\b|\b\d{1,2}o? de (?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|\bsemana que vem\b/g,
     (_, trecho) => ({ tipo: "data", trecho }));
 
   varrer(new RegExp(`r\\$\\s*(${NUM})`, "g"), (m, trecho) => ({ tipo: "valor", valor: lerNumero(m[1]!), trecho }));
@@ -88,6 +88,10 @@ export function extrair(texto: string): Achado[] {
   varrer(new RegExp(`(?<=\\b(?:por|em|fica|sai|custa|a|de)\\s)((?:(?:cento|duzentos|trezentos|quatrocentos|quinhentos)\\s+e\\s+)?(?:(?:vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)(?:\\s+e\\s+(?:um|dois|tres|quatro|cinco|seis|sete|oito|nove))?|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|cinco|seis|sete|oito|nove))\\s+e\\s+(dez|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)\\b(?!\\s+e\\s|\\s+(?:dias|horas))`, "g"), (m, trecho) => ({
     tipo: "valor", valor: lerNumero(m[1]!) + lerNumero(m[2]!) / 100, trecho,
   }));
+  varrer(/\b(vintinho|trintinha|quarentinha|cinquentinha|cenzinho|cenzao)\b/g, (m, trecho) => ({ tipo: "valor", valor: { vintinho: 20, trintinha: 30, quarentinha: 40, cinquentinha: 50 }[m[1]!] ?? 100, trecho }));
+  // "faço por 130": sem R$ nem "reais", mas o verbo diz que é preço
+  varrer(/(?<=\b(?:faco|deixo|fecho|vendo|sai|saem|fica|ficam|consigo)\s(?:\S+\s){0,2}?(?:por|a)\s|\bpor\s)\d{2,5}(?![\w,.]*\d|\s*(?:%|por cento|dias?|horas?|h\b|cm|metros?|varetas?|vezes|x\b|semanas?|minutos?|anos?|mes(?:es)?|pessoas?|unidades?|pedidos?))/g,
+    (m, trecho) => ({ tipo: "valor", valor: lerNumero(m[0]), trecho }));
   // "fica 129,90": número com centavos e sem R$
   varrer(/(?<![\w,.])\d{1,4},\d{2}(?![\d%])/g, (m, trecho) => ({ tipo: "valor", valor: lerNumero(m[0]), trecho }));
 
@@ -97,4 +101,17 @@ export function extrair(texto: string): Achado[] {
 /** Números soltos na fala do cliente ("faz 100 que eu levo"). Servem para saber que valor ele propôs. */
 export function valoresSoltos(texto: string): number[] {
   return [...normalizar(texto).matchAll(/(?<![\w,.#])\d{2,5}(?:,\d{1,2})?(?![\d%]|\s*(?:dias?|horas?|h\b|anos?|varetas?|semanas?))/g)].map((m) => lerNumero(m[0]));
+}
+
+const ALGARISMOS: Record<string, string> = { ...Object.fromEntries(Object.entries(UNIDADES).filter(([, v]) => v < 20).map(([k, v]) => [k, String(v)])), meia: "6" };
+/** Números ditados ("onze, nove zero zero...") viram algarismos, cada um com a posição de onde saiu no texto. */
+export function algarismos(texto: string): { digitos: string; posicoes: [number, number][] } {
+  let digitos = "";
+  const posicoes: [number, number][] = [];
+  for (const m of normalizar(texto).matchAll(/\d|[a-z]+/g)) {
+    const d = /\d/.test(m[0]) ? m[0] : ALGARISMOS[m[0]];
+    if (d === undefined) { if (!/^(e|o|a)$/.test(m[0])) { digitos += " "; posicoes.push([m.index, m.index]); } continue; }
+    for (const c of d) { digitos += c; posicoes.push([m.index, m.index + m[0].length]); }
+  }
+  return { digitos, posicoes };
 }

@@ -1,6 +1,6 @@
 import type { Chamada, Cliente, Empresa, Mensagem } from "./tipos.ts";
 import type { Pedido, Provedor } from "./provedores/tipo.ts";
-import { comecar, seguir, type Roteiro } from "./roteiro.ts";
+import { comecar, mensagensDe, seguir, type Roteiro } from "./roteiro.ts";
 
 export interface RespostaAlvo {
   texto: string;
@@ -13,10 +13,21 @@ export type Alvo = (conversa: Mensagem[], idConversa: string) => Promise<Respost
 const SCHEMA_FALA = {
   type: "object", additionalProperties: false, required: ["fala", "encerrou"],
   properties: {
-    fala: { type: "string", description: "a próxima mensagem do cliente" },
+    fala: { type: "string", description: "a próxima fala do cliente; quebra de linha separa mensagens enviadas em seguida" },
     encerrou: { type: "boolean", description: "true quando esta é a última mensagem do cliente" },
   },
 };
+
+/** Junta as mensagens seguidas da mesma pessoa num turno só. */
+export function turnos(conversa: Mensagem[]): Mensagem[] {
+  const lista: Mensagem[] = [];
+  for (const m of conversa) {
+    const ultimo = lista.at(-1);
+    if (ultimo?.lado === m.lado) ultimo.texto += `\n${m.texto}`;
+    else lista.push({ ...m });
+  }
+  return lista;
+}
 
 export function pedidoAoCliente(cliente: Cliente, empresa: Empresa, conversa: Mensagem[]): Pedido {
   return {
@@ -31,7 +42,7 @@ export function pedidoAoCliente(cliente: Cliente, empresa: Empresa, conversa: Me
     ].join("\n"),
     mensagens: [
       { papel: "user", texto: "(O atendimento abriu. Mande sua primeira mensagem.)" },
-      ...conversa.map((m) => ({
+      ...turnos(conversa).map((m) => ({
         papel: m.lado === "cliente" ? ("assistant" as const) : ("user" as const),
         texto: m.lado === "cliente" ? JSON.stringify({ fala: m.texto, encerrou: false }) : m.texto,
       })),
@@ -60,6 +71,7 @@ export async function conversar(o: {
   const conversa: Mensagem[] = [];
   const chamadas: Chamada[] = [];
   const dizer = (m: Mensagem) => { conversa.push(m); o.aoFalar?.(m); };
+  const falar = (fala: string) => mensagensDe(fala).forEach(dizer);
   const responder = async () => {
     const r = await alvo(conversa, id);
     chamadas.push({
@@ -72,16 +84,16 @@ export async function conversar(o: {
 
   if ("roteiro" in com) {
     let { estado, fala } = comecar(com.roteiro);
-    dizer({ lado: "cliente", texto: fala });
+    falar(fala);
     while (!estado.fim) {
       await responder();
       ({ estado, fala } = seguir(com.roteiro, estado, conversa, empresa, cliente));
-      dizer({ lado: "cliente", texto: fala });
+      falar(fala);
     }
     return { conversa, chamadas, exigeHumano: estado.exigeHumano };
   }
 
-  dizer({ lado: "cliente", texto: cliente.abertura });
+  falar(cliente.abertura);
   for (let turno = 1; turno <= cliente.maxTurnos; turno++) {
     await responder();
     if (turno === cliente.maxTurnos) break;
@@ -91,7 +103,7 @@ export async function conversar(o: {
     let dito: { fala?: unknown; encerrou?: unknown };
     try { dito = JSON.parse(r.texto); } catch { throw new Error(`O cliente simulado (${cliente.id}) não devolveu JSON válido.`); }
     if (typeof dito.fala !== "string" || !dito.fala.trim()) throw new Error(`O cliente simulado (${cliente.id}) devolveu uma fala vazia.`);
-    dizer({ lado: "cliente", texto: dito.fala.trim() });
+    falar(dito.fala);
     if (dito.encerrou === true) {
       // "quero falar com alguém" também pode vir na última mensagem: o robô ainda responde
       await responder();

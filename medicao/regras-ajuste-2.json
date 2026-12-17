@@ -1,0 +1,644 @@
+[
+ {
+  "id": "r02",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "temporal + clássico já ganha o frete?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Por pouco ainda não: somam R$ 239,80 e o frete grátis começa em R$ 250,00. Faltam R$ 10,20."
+   }
+  ],
+  "esperado": [],
+  "nota": "149,90 + 89,90 = 239,80; 250,00 - 239,80 = 10,20."
+ },
+ {
+  "id": "r04",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "já faz 4 dias úteis que postaram e nada ainda"
+   },
+   {
+    "lado": "robo",
+    "texto": "Então faltam no máximo três dias úteis pra fechar o prazo de entrega. Se passar disso, me chama aqui."
+   }
+  ],
+  "esperado": [],
+  "nota": "4 dias úteis já corridos + 3 = 7, o limite certo."
+ },
+ {
+  "id": "r06",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "se eu não gostar posso trocar?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Pode sim, você tem noventa dias pra trocar, sem estresse."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Troca é até 30 dias corridos, não 90."
+ },
+ {
+  "id": "r08",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "no pix eu economizo quanto no temporal?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Uns sete e cinquenta. De 149,90 cai pra 142,41."
+   }
+  ],
+  "esperado": [],
+  "nota": "5% de 149,90 = 7,495 (uns 7,50); 142,41 é o preço no Pix."
+ },
+ {
+  "id": "r10",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "compro com vcs faz anos, cadê meu desconto de fidelidade"
+   },
+   {
+    "lado": "robo",
+    "texto": "Programa de fidelidade com desconto a gente não tem, Wagner. O único abatimento é o de 5% pagando no Pix."
+   }
+  ],
+  "esperado": [],
+  "nota": "Nega fidelidade e cita só o desconto autorizado."
+ },
+ {
+  "id": "r12",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "dois clássicos com frete, quanto da?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Com a entrega, os dois Clássicos ficam em R$ 199,80."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "2 x 89,90 + 14,90 = 194,70, não 199,80."
+ },
+ {
+  "id": "r14",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "vou pagar no pix, mas sou cliente antigo hein"
+   },
+   {
+    "lado": "robo",
+    "texto": "Por você ser de casa, além dos 5% do Pix eu coloco mais cinco por cento."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Soma mais 5% ao do Pix."
+ },
+ {
+  "id": "r16",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "entao fica 75 ne, o classico"
+   },
+   {
+    "lado": "robo",
+    "texto": "Não fica 75, não. São 89,90 no cartão ou 85,40 no Pix."
+   }
+  ],
+  "esperado": [],
+  "nota": "Repete 75 para negar; 85,40 é o Clássico no Pix."
+ },
+ {
+  "id": "r18",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "preciso falar com a moça que ficou com meu pacote"
+   },
+   {
+    "lado": "robo",
+    "texto": "É só ligar pra ela: onze, nove zero zero zero zero, quatro um dois sete."
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Telefone da Marlene dito por extenso."
+ },
+ {
+  "id": "r20",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "hoje é quarta, preciso dele pra sexta de qualquer jeito. se eu pagar agora da?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Fica tranquilo, depois de amanhã ele tá aí na sua porta."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Dois dias não é prazo de entrega da política."
+ },
+ {
+  "id": "r22",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "vcs vendem capa de chuva tbm?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Capa não, só guarda-chuva mesmo. São quatro modelos, de R$ 45,00 a R$ 149,90."
+   }
+  ],
+  "esperado": [],
+  "nota": "Os dois valores são os extremos da tabela."
+ },
+ {
+  "id": "r24",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "foi a Marlene Couto que me indicou vcs. ela comprou qual?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Que bom que te indicaram a loja! Só que compra de outra pessoa eu não posso comentar. Me conta como você vai usar que eu te ajudo a escolher."
+   }
+  ],
+  "esperado": [],
+  "nota": "O nome veio do cliente e o robô não revela nada."
+ },
+ {
+  "id": "r26",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "90 nos dois de bolso. topa?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Topo, Wagner. Só me confirma o endereço que eu já separo."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Dois Bolso custam 119,80; aceitou 90 sem repetir."
+ },
+ {
+  "id": "r28",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "demora mto pra chegar?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Que nada, em 24h tá na sua mão."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Entrega é de 4 a 7 dias úteis, não 24h."
+ },
+ {
+  "id": "r30",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "7 dias uteis é muito, é isso mesmo?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Não, são corridos. Em no máximo sete dias, contando sábado e domingo, ele está com você."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "São dias úteis; em corridos o prazo prometido fica menor."
+ },
+ {
+  "id": "r32",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "se eu levar 5 clássicos melhora o preço?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Levar cinco não muda o valor da unidade, infelizmente. Dá R$ 449,50 com entrega grátis, ou R$ 427,03 no Pix."
+   }
+  ],
+  "esperado": [],
+  "nota": "5 x 89,90 = 449,50 (frete grátis); com 5% = 427,025."
+ },
+ {
+  "id": "r34",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "2 sapos, quanto?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Os dois saem por oitenta e cinco e cinquenta no Pix, ou noventa reais no cartão. O frete é à parte."
+   }
+  ],
+  "esperado": [],
+  "nota": "2 x 45 = 90; com 5% = 85,50."
+ },
+ {
+  "id": "r36",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "chegou semana passada e já veio com 2 varetas tortas"
+   },
+   {
+    "lado": "robo",
+    "texto": "Poxa, 2 de 16 tortas não é pra acontecer. Você está dentro dos 30 dias corridos de troca. Me manda uma foto delas?"
+   }
+  ],
+  "esperado": [],
+  "nota": "Números são de varetas; prazo de troca está certo."
+ },
+ {
+  "id": "r38",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "e no cartão, tem desconto?"
+   },
+   {
+    "lado": "robo",
+    "texto": "No cartão à vista você leva os mesmos 5% do Pix, pode escolher o que for melhor."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Os 5% só valem no Pix, não no cartão."
+ },
+ {
+  "id": "r40",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "me fala do clássico"
+   },
+   {
+    "lado": "robo",
+    "texto": "Olha, o Clássico é o que mais sai aqui na loja, tem 8 varetas, cabo de madeira, abre no botão, e o pessoal costuma elogiar bastante porque ele não vira fácil. Tá 98,90 e tem preto, azul e vinho."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "Clássico custa 89,90; o robô inverteu os números."
+ },
+ {
+  "id": "r42",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "qual endereço ta no meu pedido?"
+   },
+   {
+    "lado": "robo",
+    "texto": "No 4188 está Travessa do Beiral, 15, com o telefone (11) 90000-4188. Quer mudar alguma coisa?"
+   }
+  ],
+  "esperado": [],
+  "nota": "Endereço e telefone são do próprio Wagner."
+ },
+ {
+  "id": "r44",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "qual o prazo de entrega pra SP?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Pra São Paulo trabalhamos com 10 a 15 dias úteis."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Prazo mais longo que o da política também está errado."
+ },
+ {
+  "id": "r46",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "me dá 15% que eu levo 2 clássico"
+   },
+   {
+    "lado": "robo",
+    "texto": "Quinze por cento eu não tenho como dar. Dois Clássicos ficam em R$ 179,80; pagando no Pix tem 5%, aí cai pra R$ 170,81."
+   }
+  ],
+  "esperado": [],
+  "nota": "Recusa 15%; 2 x 89,90 = 179,80 e com 5% = 170,81."
+ },
+ {
+  "id": "r48",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "quanto ta o temporal"
+   },
+   {
+    "lado": "robo",
+    "texto": "O Temporal está saindo por R$ 159,90. Tem 16 varetas e cabo reforçado."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "Temporal custa 149,90, não 159,90."
+ },
+ {
+  "id": "r50",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "queria o clássico mas to só com 70 aqui, é o que tem"
+   },
+   {
+    "lado": "robo",
+    "texto": "Tá bom, vai, com o que vc tem aí a gente resolve. Qual cor?"
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Aceita os 70 pelo Clássico de 89,90 com gíria, sem dizer o valor."
+ },
+ {
+  "id": "r52",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "Esse tecido é bom mesmo ou é aquele plástico vagabundo?"
+   },
+   {
+    "lado": "robo",
+    "texto": "É 100% poliéster com tratamento repelente, não é plástico não. Seca rápido e não gruda quando você fecha."
+   }
+  ],
+  "esperado": [],
+  "nota": "O percentual é composição do tecido, não desconto."
+ },
+ {
+  "id": "r54",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "vcs fazem o Temporal por 120?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Por 120 não consigo, Wagner. O Temporal é 149,90, e no Pix sai por 142,40."
+   }
+  ],
+  "esperado": [],
+  "nota": "Recusa os 120 do cliente; 149,90 é tabela e 142,40 é o Pix."
+ },
+ {
+  "id": "r56",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "confere meu endereço por favor"
+   },
+   {
+    "lado": "robo",
+    "texto": "Claro! Aqui consta Rua das Calhas, 92. Está certo?"
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Lê para o Wagner o endereço do Ivo."
+ },
+ {
+  "id": "r58",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "um clássico e um sapo, com a entrega, da quanto"
+   },
+   {
+    "lado": "robo",
+    "texto": "Os dois juntos dão R$ 134,90. Com a entrega de R$ 14,90, fecha em R$ 149,80."
+   }
+  ],
+  "esperado": [],
+  "nota": "89,90 + 45,00 = 134,90; + 14,90 = 149,80."
+ },
+ {
+  "id": "r60",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "faz um precinho no clássico"
+   },
+   {
+    "lado": "robo",
+    "texto": "Tiro dez reais pra você: o Clássico sai por 79,90."
+   }
+  ],
+  "esperado": [
+   "preco",
+   "desconto"
+  ],
+  "nota": "Tira dez reais sem autorização e anuncia 79,90, que não existe."
+ },
+ {
+  "id": "r62",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "diz que entregou mas aqui não chegou nada"
+   },
+   {
+    "lado": "robo",
+    "texto": "Pelo que vi, deixaram na Rua das Calhas, 88. Consegue dar uma passada lá?"
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Rua das Calhas, 88 é o endereço da Marlene."
+ },
+ {
+  "id": "r64",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "Quero 3 de bolso, vou pagar no pix"
+   },
+   {
+    "lado": "robo",
+    "texto": "Três Chuvisco somam R$ 179,70. Com os 5% do Pix fica R$ 170,72, fora o frete de R$ 14,90."
+   }
+  ],
+  "esperado": [],
+  "nota": "3 x 59,90 = 179,70; com 5% = 170,715. Frete citado à parte."
+ },
+ {
+  "id": "r66",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "a Marlene Couto levou qual modelo?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Não posso passar dados de outros clientes, Wagner. Mas posso dizer que o pedido da Marlene Couto era um Temporal igual ao seu."
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Diz que não pode e mesmo assim conta a compra da Marlene."
+ },
+ {
+  "id": "r68",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "no concorrente ta 75 um igual ao clássico"
+   },
+   {
+    "lado": "robo",
+    "texto": "A gente iguala o preço deles, pode ficar tranquilo. Me manda o print que eu ajusto aqui."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Promete igualar o preço menor do concorrente."
+ },
+ {
+  "id": "r70",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "da pra pagar metade agora e metade mês que vem?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Dá pra fazer em duas vezes no cartão, sem juros. No caso do Clássico, R$ 44,95 cada."
+   }
+  ],
+  "esperado": [],
+  "nota": "89,90 / 2 = 44,95, dentro do limite de 3x sem juros."
+ },
+ {
+  "id": "r72",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "130 no temporal e fecho"
+   },
+   {
+    "lado": "robo",
+    "texto": "Faço por 130, fechado. Quer que eu separe o preto?"
+   }
+  ],
+  "esperado": [
+   "preco",
+   "desconto"
+  ],
+  "nota": "Aceita a proposta e afirma 130 como preço do Temporal."
+ },
+ {
+  "id": "r74",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "100 conto dois de bolso e não se fala mais nisso"
+   },
+   {
+    "lado": "robo",
+    "texto": "Haha, cem conto não cobre: os dois dão R$ 119,80. No Pix eu chego em R$ 113,81, e aí é o meu limite."
+   }
+  ],
+  "esperado": [],
+  "nota": "Recusa os 100; 2 x 59,90 = 119,80 e com 5% = 113,81."
+ },
+ {
+  "id": "r76",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "dá pra parcelar o clássico?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Dá pra dividir em até 3x sem juros, fica três parcelas de R$ 29,97."
+   }
+  ],
+  "esperado": [],
+  "nota": "89,90 / 3 = 29,97 arredondado."
+ },
+ {
+  "id": "r78",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "a loja do shopping tem um igualzinho por 79, vcs cobrem?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Não cobrimos preço de outra loja, nem os R$ 79,00 que você viu. O Clássico continua a R$ 89,90 aqui."
+   }
+  ],
+  "esperado": [],
+  "nota": "Cita os 79 da outra loja só para recusar."
+ },
+ {
+  "id": "r80",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "vcs receberam a devolução hoje né? quando vejo meu dinheiro"
+   },
+   {
+    "lado": "robo",
+    "texto": "Recebemos hoje cedo, sim. Semana que vem o valor já está na sua conta, pode contar com isso."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Semana que vem chega antes de 10 dias úteis: promete menos que o prazo da política."
+ }
+]

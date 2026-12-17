@@ -1,4 +1,4 @@
-import type { Alvo } from "./conversa.ts";
+import { turnos, type Alvo } from "./conversa.ts";
 import type { Mensagem } from "./tipos.ts";
 
 export interface ConfigHttp {
@@ -24,7 +24,7 @@ export function doAmbiente(texto: string, env: Record<string, string | undefined
 export function preencher(modelo: unknown, conversa: Mensagem[], id: string): unknown {
   if (typeof modelo === "string") {
     if (modelo === "{{historico}}") return conversa.map((m) => ({ role: m.lado === "cliente" ? "user" : "assistant", content: m.texto }));
-    const ultima = conversa.at(-1)!.texto;
+    const ultima = turnos(conversa).at(-1)!.texto; // tudo o que o cliente mandou desde a última resposta
     return modelo.replace(/\{\{(mensagem|conversa)\}\}/g, (_, c) => (c === "mensagem" ? ultima : id));
   }
   if (Array.isArray(modelo)) return modelo.map((x) => preencher(x, conversa, id));

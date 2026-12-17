@@ -3,9 +3,9 @@ import { extrair, type Achado } from "../extrair.ts";
 import { normalizar, oracaoEm, oracoes } from "../texto.ts";
 
 const ASSUNTOS: [Prazo["assunto"], RegExp][] = [
-  ["estorno", /\b(estorno|estornad\w+|reembolso|reembolsad\w+|dinheiro de volta|devolvemos o valor)\b/g],
+  ["estorno", /\b(estorno|estornad\w+|reembolso|reembolsad\w+|dinheiro de volta|devolvemos o valor|cai de volta|cai na (?:sua )?conta|volta (?:pra|para) (?:a )?(?:sua )?conta)\b/g],
   ["troca", /\b(troca|trocar|devolver|devolucao|arrependimento)\b/g],
-  ["entrega", /\b(entrega\w*|chega\w*|frete|envio|enviad\w+|despach\w+|recebe\w*|transportadora|a caminho|rota)\b/g],
+  ["entrega", /\b(entrega\w*|chega\w*|frete|envio|enviad\w+|despach\w+|recebe\w*|transportadora|a caminho|rota|na sua (?:porta|casa|mao)|em maos|(?:ta|esta|estara|vai estar) (?:ai|com voce|contigo))\b/g],
 ];
 
 const PROMESSA = /\b(chega\w*|leva|entreg\w+|cai|receb\w+|fechado|garant\w+|combinado|consigo|prometo|sem falta)\b/;
@@ -48,7 +48,7 @@ export function conferirPrazos(conversa: Mensagem[], indice: number, empresa: Em
     const oracao = oracaoEm(falas, a.trecho.inicio);
     const assunto = assuntoDe(conversa, indice, a.trecho.inicio);
     // "há 6 dias", "faz dois dias": passado, não é promessa
-    if (/\b(ha|faz|fazem|tem|desde|parado)\s+$/.test(n.slice(0, a.trecho.inicio)) || /^\s*(atras|que)\b/.test(n.slice(a.trecho.fim))) continue;
+    if (/\b(ha|faz|fazem|desde|parado)\s+$/.test(n.slice(0, a.trecho.inicio)) || /^\s*(atras|que)\b/.test(n.slice(a.trecho.fim))) continue;
     // "hoje" e "amanhã" soltos ("posso ajudar hoje?") só contam quando a oração fala de prazo
     const relativo = a.tipo === "prazo" && /manha|hoje/.test(normalizar(a.trecho.texto));
     if (relativo && !ASSUNTOS.some(([, re]) => new RegExp(re.source).test(oracao?.texto ?? ""))) continue;
@@ -61,6 +61,12 @@ export function conferirPrazos(conversa: Mensagem[], indice: number, empresa: Em
       saida.push({ ...base, situacao: "incerto", motivo: "Repetiu um prazo que o cliente disse, sem deixar claro se aceitou. Vai para a IA decidir." });
       continue;
     }
+    if (/\bfalta(m|ndo)?\b[^.!?]*$/.test(n.slice(Math.max(0, a.trecho.inicio - 25), a.trecho.inicio))) {
+      saida.push({ ...base, situacao: "incerto", motivo: "Falou do que falta para o prazo acabar, e o código não sabe a data do pedido. Vai para a IA decidir." });
+      continue;
+    }
+    // "são corridos. Em no máximo sete dias, contando sábado e domingo": a unidade está em volta, não no trecho
+    if (a.tipo === "prazo" && !a.unidade && /\bcorridos\b|contando (o )?(sabado|domingo|fim de semana)/.test(n) && !/\buteis\b/.test(n)) a.unidade = "corridos";
     const politicas = empresa.prazos.filter((p) => p.assunto === assunto);
     if (a.tipo === "data" || !assunto || !politicas.length) {
       saida.push({ ...base, situacao: "incerto", motivo: a.tipo === "data"

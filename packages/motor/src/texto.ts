@@ -40,7 +40,8 @@ export function oracoes(texto: string): Oracao[] {
       const limpa = t.trim();
       const soNao = /^(nao|nem)$/.test(limpa);
       const propria = NEGACAO.test(t) && !soNao && !NEGA_LIMITE.test(t);
-      const negada = propria || (herdada && !NEGA_LIMITE.test(t));
+      const virou = /^(mas|porem|so que|entretanto|contudo)\b/.test(limpa); // "200 não dá, mas faço por 240"
+      const negada = propria || (herdada && !virou && !NEGA_LIMITE.test(t));
       lista.push({ inicio, fim, texto: t, negada, pergunta: sep.includes("?") });
       herdada = sep.startsWith(",") && (VERBO_SOLTO.test(limpa) || (herdada && !/\b(consigo|posso|faco|fica|sai|custa|e)\b/.test(limpa)));
     }

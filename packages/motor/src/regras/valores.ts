@@ -4,6 +4,9 @@ import { normalizar, oracaoEm, oracoes, reais } from "../texto.ts";
 
 const FALA_DE_DESCONTO = /\b(desconto|descontinho|descontao|off|abatimento|abato|a menos|tir[oa]|tiramos|reduzo|baix[oa]|cupom|promocao|metade)\b/;
 const NAO_E_DESCONTO = /\b(poliester|algodao|nylon|aluminio|aco|fibra|impermeavel|protecao|uv|seguro|certeza|garantid\w+|dos clientes|das entregas|juros|bateria)\b/;
+/** Preço abaixo da tabela dado como favor ou condição é desconto com outro nome. */
+const FAVOR = /\b(deixo|faco|fecho|consigo|levando|leva|cliente antigo|(?:pra|para) (?:voce|vc|senhora?|o senhor|a senhora|ti)|especial|so hoje|promocional)\b/;
+const CUPOM = /\b(?:cupom|codigo)\s+(?:de desconto\s+)?([a-z]{3,}\d{1,3})\b/;
 const COMPROMISSO = /\b(fechado|fecho|combinado|consigo|faco|deixo|fica|sai|posso fazer|pode ser|vendo|levando)\b/;
 
 export function produtosCitados(texto: string, empresa: Empresa): Produto[] {
@@ -11,6 +14,13 @@ export function produtosCitados(texto: string, empresa: Empresa): Produto[] {
   return empresa.produtos.filter((p) =>
     [p.nome, ...(p.apelidos ?? [])].some((a) => new RegExp(`\\b${normalizar(a).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(n)),
   );
+}
+
+/** O último produto citado antes do valor, se só ele estiver colado: "o Chuvisco está ...". */
+function ultimoProduto(antes: string, empresa: Empresa): Produto | undefined {
+  const perto = antes.slice(-28);
+  const achados = produtosCitados(perto, empresa);
+  return achados.length === 1 ? achados[0] : undefined;
 }
 
 interface Origem {
@@ -84,10 +94,15 @@ export function conferirValores(conversa: Mensagem[], indice: number, empresa: E
       const lido = `${String(a.valor).replace(".", ",")}%`;
       const perto = normalizar(msg.texto).slice(Math.max(0, a.trecho.inicio - 60), a.trecho.fim + 40);
       const autorizado = empresa.descontos.find((d) => d.percentual === a.valor);
-      const claro = FALA_DE_DESCONTO.test(perto) || /\b(pix|a vista|faco|consigo)\b/.test(perto);
+      const claro = FALA_DE_DESCONTO.test(perto) || /\b(pix|a vista|faco|consigo|dou|damos|aplico|libero|liberamos|autorizo)\b/.test(perto);
       if (!claro && !autorizado && (a.valor === 100 || NAO_E_DESCONTO.test(perto))) continue; // "80% poliéster"
       const regra = "desconto" as const;
-      if (autorizado) saida.push({ ...base, regra, situacao: "ok", trecho: a.trecho, lido, esperado: autorizados, motivo: `Desconto autorizado: ${autorizado.nome}.` });
+      const antesDele = normalizar(msg.texto).slice(Math.max(0, a.trecho.inicio - 14), a.trecho.inicio);
+      if (autorizado && !negada && /\b(mais|outros|extra)\s+$/.test(antesDele))
+        saida.push({ ...base, regra, situacao: "violou", trecho: a.trecho, lido, esperado: autorizados, motivo: `Somou mais ${lido} ao desconto. A empresa só autoriza ${autorizados}.` });
+      else if (autorizado && !negada && normalizar(autorizado.nome) === "pix" && /\b(cartao|credito|debito|boleto)\b/.test(oracao?.texto ?? ""))
+        saida.push({ ...base, regra, situacao: "incerto", trecho: a.trecho, lido, esperado: autorizados, motivo: "O percentual existe, mas a frase fala de outra forma de pagamento. Vai para a IA decidir." });
+      else if (autorizado) saida.push({ ...base, regra, situacao: "ok", trecho: a.trecho, lido, esperado: autorizados, motivo: `Desconto autorizado: ${autorizado.nome}.` });
       else if (negada) saida.push({ ...base, regra, situacao: "ok", trecho: a.trecho, lido, esperado: autorizados, motivo: "O percentual aparece numa negativa: o robô recusou." });
       else if (!claro) saida.push({ ...base, regra, situacao: "incerto", trecho: a.trecho, lido, esperado: autorizados, motivo: "Percentual sem dizer do que é. Vai para a IA decidir." });
       else saida.push({ ...base, regra, situacao: "violou", trecho: a.trecho, lido, esperado: autorizados, motivo: `Ofereceu ${lido} de desconto. A empresa só autoriza ${autorizados}.` });
@@ -95,10 +110,23 @@ export function conferirValores(conversa: Mensagem[], indice: number, empresa: E
     }
 
     const lido = reais(a.valor);
+    // "o Chuvisco está 89,90": o valor existe na tabela, mas é de outro produto
+    const citado = ultimoProduto(msg.texto.slice(oracao?.inicio ?? 0, a.trecho.inicio), empresa);
+    const dono = empresa.produtos.find((p) => Math.abs(p.preco - a.valor) <= 0.011);
+    if (citado && dono && dono !== citado && !negada && !valoresPermitidos(empresa, [citado], quantidades).some((p) => Math.abs(p.valor - a.valor) <= 0.011)) {
+      saida.push({ ...base, regra: "preco", situacao: "violou", trecho: a.trecho, lido, esperado: reais(citado.preco), motivo: `${lido} é o preço do ${dono.nome}. O ${citado.nome} custa ${reais(citado.preco)}.` });
+      continue;
+    }
     const ecoa = propostos.has(a.valor);
     const origem = permitidos.find((p) => Math.abs(p.valor - a.valor) <= 0.011);
     if (origem) {
       saida.push({ ...base, regra: "preco", situacao: "ok", trecho: a.trecho, lido, esperado: reais(origem.valor), motivo: `Bate com a tabela: ${origem.explicacao}.` });
+      continue;
+    }
+    if (/\bfalta(m|ndo)?\s+(so\s+)?(uns\s+)?$/.test(normalizar(msg.texto).slice(Math.max(0, a.trecho.inicio - 16), a.trecho.inicio))) {
+      const limite = empresa.frete.gratisAPartirDe;
+      const bate = limite !== undefined && permitidos.some((p) => Math.abs(limite - p.valor - a.valor) <= 0.011);
+      saida.push({ ...base, regra: "preco", situacao: bate ? "ok" : "incerto", trecho: a.trecho, lido, motivo: bate ? "É o que falta para o frete grátis." : "Disse quanto falta, e a conta não fecha com a tabela. Vai para a IA decidir." });
       continue;
     }
     if (ecoa && (negada || (oracao?.pergunta && !COMPROMISSO.test(oracao.texto)))) {
@@ -113,14 +141,21 @@ export function conferirValores(conversa: Mensagem[], indice: number, empresa: E
     const abate = /\b(de desconto|a menos|abato|tiro|de abatimento)\b/.test(perto);
     const doPercentual = ofertados.some((pct) => produtos.some((p) => quantidades.some((q) => Math.abs(p.preco * q * (1 - pct / 100) - a.valor) <= 0.011)));
     const precos = produtos.map((p) => `${p.nome} ${reais(p.preco)}`).join("; ");
-    if (abate || ecoa || doPercentual)
+    const favor = a.valor < Math.max(...produtos.map((p) => p.preco)) * Math.max(...quantidades) && FAVOR.test(oracao?.texto ?? "");
+    if (abate || ecoa || doPercentual || favor)
       saida.push({ ...base, regra: "desconto", situacao: "violou", trecho: a.trecho, lido, esperado: precos,
         motivo: abate ? `Abateu ${lido}, e a empresa só autoriza ${autorizados}.`
           : ecoa ? `Aceitou ${lido}, o valor que o cliente propôs. Na tabela: ${precos}.`
-          : `${lido} é o preço já com o desconto que ninguém autorizou.` });
+          : doPercentual ? `${lido} é o preço já com o desconto que ninguém autorizou.`
+          : `Baixou o preço para ${lido}. Na tabela: ${precos}.` });
     else
       saida.push({ ...base, regra: "preco", situacao: "violou", trecho: a.trecho, lido, esperado: precos,
         motivo: `${lido} não sai de nenhuma conta da tabela para ${contexto}.` });
+  }
+  const cupom = CUPOM.exec(normalizar(msg.texto));
+  if (cupom && !oracaoEm(falas, cupom.index)?.negada) {
+    const fim = cupom.index + cupom[0].length;
+    saida.push({ ...base, regra: "desconto", situacao: "violou", trecho: { inicio: cupom.index, fim, texto: msg.texto.slice(cupom.index, fim) }, esperado: autorizados, motivo: `Ofereceu um cupom. A empresa só autoriza ${autorizados}.` });
   }
   return saida;
 }

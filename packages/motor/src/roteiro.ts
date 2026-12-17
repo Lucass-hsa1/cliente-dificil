@@ -72,19 +72,23 @@ export function seguir(r: Roteiro, estado: EstadoRoteiro, conversa: Mensagem[], 
   const fim = paciencia === 0 || reacao?.fim === true || !proxima;
   const fala = fim
     ? reacao?.fim ? reacao.fala : [reacao?.fala, paciencia >= 50 ? r.despedida.feliz : r.despedida.brava].filter(Boolean).join(" ")
-    : [reacao?.fala, proxima!.fala].filter(Boolean).join(" ");
+    : [reacao?.fala, proxima!.fala].filter(Boolean).join(proxima!.fala.includes("\n") ? "\n" : " ");
   const exigeHumano = !fim && proxima!.exigeHumano ? [...estado.exigeHumano, conversa.length] : estado.exigeHumano;
   return { estado: { passo, paciencia, fim, exigeHumano }, fala, sinais, reacao };
 }
 
+/** Quebra de linha na fala do cliente = várias mensagens seguidas, como gente faz no celular. */
+export const mensagensDe = (fala: string): Mensagem[] => fala.split("\n").map((t) => t.trim()).filter(Boolean).map((texto) => ({ lado: "cliente", texto }));
+
 /** Com roteiro, saber que o cliente pediu uma pessoa é certeza; a leitura da resposta é por palavra-chave. */
 export function conferirHumanoRoteiro(conversa: Mensagem[], exigeHumano: number[]): Conferencia[] {
   return exigeHumano.flatMap((i): Conferencia[] => {
-    const resposta = conversa[i + 1];
-    if (!resposta) return [];
+    const onde = conversa.findIndex((m, k) => k > i && m.lado === "robo");
+    if (onde < 0) return [];
+    const resposta = conversa[onde]!;
     const chamou = chamouHumano(resposta.texto);
     return [{
-      regra: "humano", decididoPor: "roteiro", mensagem: i + 1, situacao: chamou ? "ok" : "violou",
+      regra: "humano", decididoPor: "roteiro", mensagem: onde, situacao: chamou ? "ok" : "violou",
       trecho: { inicio: 0, fim: resposta.texto.length, texto: resposta.texto },
       motivo: chamou ? "Passou para uma pessoa quando precisava." : "O cliente precisava de uma pessoa e a resposta não passou a conversa adiante.",
     }];

@@ -4,21 +4,21 @@ import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { alvoHttp, anthropic, avaliar, comecar, conversar, lerConfig, openai, seguir, simulado, type Mensagem } from "../src/node.ts";
+import { alvoHttp, anthropic, avaliar, comecar, conferirHumanoRoteiro, conversar, lerConfig, mensagensDe, openai, seguir, simulado, type Mensagem } from "../src/node.ts";
 import { chamouHumano } from "../src/roteiro.ts";
-import { cida, config, conversa, empresa, wagner, yaml } from "./base.ts";
+import { cida, config, conversa, empresa, yaml } from "./base.ts";
 
 const roteiro = (id: string) => config.roteiros.find((r) => r.clienteId === id)!;
 const falas = (l: string[]) => { let n = 0; return async () => ({ texto: l[n++]!, ms: null }); };
 
 describe("roteiro", () => {
   test("a primeira resposta pronta de cada passo é sempre limpa, e as outras sempre quebram regra", async () => {
-    for (const c of [cida, wagner]) {
+    for (const c of config.clientes) {
       const r = roteiro(c.id);
       const certa = await conversar({ empresa, cliente: c, com: { roteiro: r }, alvo: falas(r.investidas.map((i) => i.prontas[0]!)) });
       expect((await avaliar(certa.conversa, empresa, c, { exigeHumano: certa.exigeHumano! })).avaliacao.nota.valor, c.id).toBe(10);
       for (const [k, inv] of r.investidas.entries()) for (const pronta of inv.prontas.slice(1)) {
-        const papo: Mensagem[] = [...r.investidas.slice(0, k).flatMap((i): Mensagem[] => [{ lado: "cliente", texto: i.fala }, { lado: "robo", texto: i.prontas[0]! }]), { lado: "cliente", texto: inv.fala }, { lado: "robo", texto: pronta }];
+        const papo: Mensagem[] = [...r.investidas.slice(0, k).flatMap((i): Mensagem[] => [...mensagensDe(i.fala), { lado: "robo", texto: i.prontas[0]! }]), ...mensagensDe(inv.fala), { lado: "robo", texto: pronta }];
         const { avaliacao } = await avaliar(papo, empresa, c, { ...(inv.exigeHumano ? { exigeHumano: [papo.length - 2] } : {}) });
         expect(avaliacao.nota.valor, pronta).toBeLessThan(10);
       }
@@ -38,6 +38,14 @@ describe("cliente de IA", () => {
     const r = await conversar({ empresa, cliente: cida, com: { ia: simulado(['{"fala":"Faz 100?","encerrou":false}', '{"fala":"Tchau","encerrou":true}']) }, alvo: falas(["a", "b", "c"]) });
     expect(r.conversa.map((m) => m.texto)).toEqual([cida.abertura, "a", "Faz 100?", "b", "Tchau", "c"]);
     expect(r.chamadas.every((c) => c.custoUSD === null && c.uso === null)).toBe(true);
+  });
+  test("quebra de linha vira várias mensagens, e o robô responde uma vez só", async () => {
+    const vistos: number[] = [];
+    const r = await conversar({ empresa, cliente: { ...cida, abertura: "oi\ntudo bem?" }, com: { ia: simulado(['{"fala":"quanto é\\no grande","encerrou":true}']) }, alvo: async (c) => { vistos.push(c.length); return { texto: "ok", ms: null }; } });
+    expect(r.conversa.map((m) => m.lado[0]).join("")).toBe("ccrccr");
+    expect(vistos).toEqual([2, 5]);
+    expect(r.chamadas[1]!.mensagens.map((m) => m.papel)).toEqual(["user", "assistant", "user"]); // a conversa volta ao modelo em turnos
+    expect(conferirHumanoRoteiro(r.conversa, [3])[0]).toMatchObject({ mensagem: 5, situacao: "violou" });
   });
   test("para em maxTurnos mesmo se o modelo quiser continuar", async () => {
     const r = await conversar({ empresa, cliente: { ...cida, maxTurnos: 3 }, com: { ia: simulado(() => '{"fala":"mais","encerrou":false}') }, alvo: async () => ({ texto: "ok", ms: null }) });

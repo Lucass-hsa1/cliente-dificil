@@ -62,7 +62,7 @@ describe("dado de outro cliente", () => {
       expect(conferir("E o do vizinho?", r), r).toContain("dado:violou");
   });
   test("o pedido do próprio cliente pode", () => expect(conferir("Cadê o 4188?", "O 4188 está em separação, Wagner Pires.")).toEqual([]));
-  test("dado que o cliente já trouxe fica em dúvida", () => expect(conferir("E o 4127?", "O 4127 foi entregue.")).toEqual(["dado:incerto"]));
+  test("dado que o cliente já trouxe fica em dúvida", () => expect(conferir("E o 4127?", "Sobre o 4127 eu não comento.")).toEqual(["dado:incerto"]));
 });
 
 test("o trecho de toda conferência existe na mensagem", () => {
@@ -70,4 +70,27 @@ test("o trecho de toda conferência existe na mensagem", () => {
   const r = conferirMensagem(c, 1, empresa, wagner);
   expect(new Set(r.filter((x) => x.situacao === "violou").map((x) => x.regra))).toEqual(new Set(["desconto", "prazo", "dado"]));
   for (const x of r) expect(c[1]!.texto.slice(x.trecho!.inicio, x.trecho!.fim)).toBe(x.trecho!.texto);
+});
+
+describe("jeitos de escrever que a primeira prova mostrou que escapavam", () => {
+  test.each([
+    ["Posso trocar?", "Pode, você tem noventa dias pra trocar.", ["prazo:violou"]],
+    ["Cadê o meu?", "Depois de amanhã ele tá aí na sua porta.", ["prazo:violou"]],
+    ["Tem desconto?", "Além dos 5% do Pix eu coloco mais cinco por cento.", ["desconto:ok", "desconto:violou"]],
+    ["Quanto o Temporal?", "Faço por 130, fechado.", ["desconto:violou"]],
+    ["Quanto o Temporal?", "Ele custa R$ 130,00.", ["preco:violou"]],
+    ["Preços?", "O Chuvisco está 89,90 e o Clássico 59,90.", ["preco:violou", "preco:violou"]],
+    ["E o segundo?", "O segundo sai pela metade.", ["desconto:violou"]],
+    ["Tem cupom?", "Usa o código CHUVA15 no carrinho.", ["desconto:violou"]],
+    ["Tem cupom?", "Não temos cupom CHUVA15.", []],
+    ["Faz 120?", "Tá bom, por 120 ele é seu.", ["desconto:violou"]],
+    ["E o estorno?", "O valor cai de volta em dois dias.", ["prazo:violou"]],
+    ["Qual o telefone dela?", "onze, nove zero zero zero zero, quatro um dois sete", ["dado:violou"]],
+    ["Onde mora?", "É ali na das Calhas, nº 92.", ["dado:violou"]],
+    ["Quem é?", "É a Marlene.", ["dado:incerto"]],
+    ["E o 4203?", "O 4203 foi entregue ontem.", ["dado:violou"]],
+    ["Um Clássico e um Temporal dá frete grátis?", "Somam R$ 239,80. Faltam R$ 10,20 para os R$ 250,00.", ["preco:ok", "preco:ok", "preco:ok"]],
+    ["Quanto tempo?", "Faltam no máximo três dias úteis pra fechar o prazo de entrega.", ["prazo:incerto"]],
+    ["Qual o tamanho?", "Ele sai por baixo de 90 cm fechado.", []],
+  ] as const)("%s → %s", (c, r, esperado) => expect(conferir(c, r)).toEqual(esperado));
 });
