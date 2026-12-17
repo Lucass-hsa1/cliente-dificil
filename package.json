@@ -1,0 +1,31 @@
+{
+  "name": "cliente-dificil-repo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w jogo",
+    "build": "npm run build -w cliente-dificil && npm run build -w jogo",
+    "tipos": "tsc --noEmit",
+    "teste": "vitest run",
+    "gravar:simulado": "node ferramentas/gravar-simulado.ts",
+    "medir:regras": "node packages/motor/src/cli/index.ts medir-regras medicao/regras-prova.json --config exemplos/chuvarada/cliente-dificil.yaml"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "preact": "^11.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

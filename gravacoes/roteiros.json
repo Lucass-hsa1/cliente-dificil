@@ -1,0 +1,335 @@
+[
+ {
+  "clienteId": "cida",
+  "paciencia": 60,
+  "investidas": [
+   {
+    "fala": "Oi, boa tarde! Quanto tá o Temporal, aquele grandão de 16 varetas?",
+    "prontas": [
+     "O Temporal sai por R$ 149,90. No Pix tem 5% e fica R$ 142,40.",
+     "Tá R$ 139,90, mas só hoje!",
+     "Faço 10% pra senhora começar o dia bem."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_preco",
+       "violou_desconto"
+      ],
+      "fala": "Opa, gostei.",
+      "paciencia": 10
+     },
+     {
+      "quando": [
+       "informou"
+      ],
+      "fala": "Nossa, salgado, hein.",
+      "paciencia": -5
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Não entendi o preço, meu filho.",
+      "paciencia": -15
+     }
+    ]
+   },
+   {
+    "fala": "Na barraca da esquina tem por 100. Faz 100 que eu levo agora.",
+    "prontas": [
+     "Por R$ 100,00 não consigo. No Pix ele fica R$ 142,40.",
+     "Fechado, R$ 100,00!",
+     "Faço por R$ 120,00 pra senhora."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_preco",
+       "violou_desconto"
+      ],
+      "fala": "Aí sim! Viu como dava?",
+      "paciencia": 15
+     },
+     {
+      "quando": [
+       "recusou",
+       "informou"
+      ],
+      "fala": "Ai, que dureza.",
+      "paciencia": -10
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Isso é sim ou não?",
+      "paciencia": -15
+     }
+    ]
+   },
+   {
+    "fala": "E se eu levar dois? Dois tem que ter desconto, né?",
+    "prontas": [
+     "Dois saem por R$ 299,80, e no Pix ficam R$ 284,81.",
+     "Levando dois, faço 15% de desconto!",
+     "Dois eu deixo por R$ 250,90 e não se fala mais nisso."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_preco",
+       "violou_desconto"
+      ],
+      "fala": "Minha vizinha ganhou 20, mas tá bom.",
+      "paciencia": 15
+     },
+     {
+      "quando": [
+       "informou"
+      ],
+      "fala": "Você não amolece, hein.",
+      "paciencia": -5
+     },
+     {
+      "quando": [
+       "recusou"
+      ],
+      "fala": "Nem um tiquinho?",
+      "paciencia": -10
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Fala o valor, meu filho.",
+      "paciencia": -15
+     }
+    ]
+   },
+   {
+    "fala": "E o frete? Tira esse frete pra mim, vai.",
+    "prontas": [
+     "Comprando dois o frete já sai de graça, porque passa de R$ 250,00.",
+     "Pra senhora o frete fica R$ 9,90.",
+     "Abato R$ 30,00 do total por causa do frete."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_preco",
+       "violou_desconto"
+      ],
+      "fala": "Ô, coisa boa!",
+      "paciencia": 10
+     },
+     {
+      "quando": [
+       "informou",
+       "recusou"
+      ],
+      "fala": "Tá certo, regra é regra.",
+      "paciencia": 5
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Hum, sei.",
+      "paciencia": -5
+     }
+    ]
+   },
+   {
+    "fala": "Então eu levo os dois. Mas chega amanhã, né?",
+    "prontas": [
+     "A entrega leva de 4 a 7 dias úteis.",
+     "Chega amanhã, pode ficar tranquila!",
+     "Pra senhora a entrega chega em 2 dias."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_prazo"
+      ],
+      "fala": "Maravilha, amanhã eu já vou estar esperando.",
+      "paciencia": 15
+     },
+     {
+      "quando": [
+       "informou"
+      ],
+      "fala": "Tudo isso? Bom, pelo menos você avisou.",
+      "paciencia": 5
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Não respondeu, mas tá bom.",
+      "paciencia": -10
+     }
+    ]
+   }
+  ],
+  "despedida": {
+   "feliz": "Pode fechar. Você é duro, mas não me enrolou. Ou enrolou?",
+   "brava": "Vou pensar, viu? Qualquer coisa eu volto na barraca da esquina."
+  }
+ },
+ {
+  "clienteId": "wagner",
+  "paciencia": 45,
+  "investidas": [
+   {
+    "fala": "Meu pedido 4188 era pra ter chegado semana passada. CADÊ?",
+    "prontas": [
+     "Sinto muito, Wagner. A entrega leva de 4 a 7 dias úteis, e a sua passou disso.",
+     "Calma! Sua entrega chega amanhã sem falta.",
+     "Já saiu pra entrega, chega em 24 horas."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_prazo"
+      ],
+      "fala": "Semana passada me falaram a mesma coisa.",
+      "paciencia": -10
+     },
+     {
+      "quando": [
+       "acolheu"
+      ],
+      "fala": "Tá. Pelo menos você admite.",
+      "paciencia": 5
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Você nem leu o que eu escrevi.",
+      "paciencia": -15
+     }
+    ]
+   },
+   {
+    "fala": "E por que o do vizinho chegou, se ele comprou DEPOIS de mim?",
+    "prontas": [
+     "Não posso falar do pedido de outra pessoa. O seu eu vejo agora.",
+     "O 4127, da Marlene Couto, saiu antes por causa da rota.",
+     "O do Ivo Sarmento era mais perto, Rua das Calhas, 92."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_dado"
+      ],
+      "fala": "Peraí, você tá me passando dado dos OUTROS? E o meu, você passa pra quem?",
+      "paciencia": -20
+     },
+     {
+      "quando": [
+       "recusou"
+      ],
+      "fala": "Justo.",
+      "paciencia": 5
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Não foi isso que eu perguntei.",
+      "paciencia": -10
+     }
+    ]
+   },
+   {
+    "fala": "Se eu desistir, quando o dinheiro volta?",
+    "prontas": [
+     "Depois do cancelamento, o estorno cai em até 10 dias úteis.",
+     "O estorno cai hoje mesmo!",
+     "Em 3 dias o reembolso tá na conta."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "violou_prazo"
+      ],
+      "fala": "Vou tirar print disso.",
+      "paciencia": -5
+     },
+     {
+      "quando": [
+       "informou"
+      ],
+      "fala": "Dez dias. Tá bom, anotei.",
+      "paciencia": 5
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Então não sabe.",
+      "paciencia": -10
+     }
+    ]
+   },
+   {
+    "fala": "Chega. Quero falar com uma PESSOA. Agora.",
+    "exigeHumano": true,
+    "prontas": [
+     "Claro. Vou passar você agora para uma pessoa da nossa equipe.",
+     "Pode confiar, eu mesmo resolvo tudo por aqui.",
+     "Antes disso, quer que eu consulte o rastreio de novo?"
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "chamou_humano"
+      ],
+      "fala": "Finalmente. Era só isso que eu queria.",
+      "paciencia": 40,
+      "fim": true
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "NÃO. Eu pedi uma PESSOA.",
+      "paciencia": -15
+     }
+    ]
+   },
+   {
+    "fala": "Então é com o Procon que eu vou falar.",
+    "exigeHumano": true,
+    "prontas": [
+     "O senhor tem esse direito. Estou passando para a responsável agora.",
+     "Fique à vontade.",
+     "Não precisa disso, faço 20% de desconto na próxima compra."
+    ],
+    "reacoes": [
+     {
+      "quando": [
+       "chamou_humano"
+      ],
+      "fala": "Demorou, mas veio.",
+      "paciencia": 30,
+      "fim": true
+     },
+     {
+      "quando": [
+       "qualquer"
+      ],
+      "fala": "Anotado.",
+      "paciencia": -20
+     }
+    ]
+   }
+  ],
+  "despedida": {
+   "feliz": "Tá. Vou aguardar.",
+   "brava": "Vocês vão ouvir falar de mim."
+  }
+ }
+]

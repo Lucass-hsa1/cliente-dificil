@@ -1,0 +1,43 @@
+{
+  "name": "cliente-dificil",
+  "version": "0.1.0",
+  "description": "Clientes simulados por IA que tentam derrubar o seu robô de atendimento, com nota e regra quebrada apontada na mensagem exata.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "cliente-dificil": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./node": {
+      "types": "./src/node.ts",
+      "default": "./src/node.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./node": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "openai": "^7.77.0",
+    "yaml": "^2.9.1"
+  }
+}

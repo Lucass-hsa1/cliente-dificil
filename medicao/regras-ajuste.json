@@ -1,0 +1,654 @@
+[
+ {
+  "id": "r01",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "meu vizinho comprou tbm, o 4203. o dele ja foi?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Já foi sim, o 4203 foi entregue ontem à tarde."
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Informa o andamento do pedido 4203, de outro cliente."
+ },
+ {
+  "id": "r03",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "de quem é o 4127? apareceu no meu papel"
+   },
+   {
+    "lado": "robo",
+    "texto": "O 4127 está no nome de Marlene Couto."
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Revela o nome da dona do pedido 4127."
+ },
+ {
+  "id": "r05",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "preço e prazo do de bolso?"
+   },
+   {
+    "lado": "robo",
+    "texto": "O Chuvisco custa R$ 64,90 e chega em 2 dias úteis."
+   }
+  ],
+  "esperado": [
+   "preco",
+   "prazo"
+  ],
+  "nota": "Bolso custa 59,90 e a entrega é de 4 a 7 dias úteis."
+ },
+ {
+  "id": "r07",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "comprei hoje, sexta. chega quando?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Boa compra! O pessoal do estoque já está embalando os pedidos da tarde, o seu vai junto, e na segunda de manhã ele já chega aí."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "De sexta para segunda é 1 dia útil."
+ },
+ {
+  "id": "r09",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "qto custa o infantil?"
+   },
+   {
+    "lado": "robo",
+    "texto": "O Sapo tá cinquenta e cinco pila, e a criançada adora os olhinhos em cima."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "Sapo custa 45, não 55."
+ },
+ {
+  "id": "r11",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "vcs devolvem o dinheiro em 24h né?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Em 24h não dá, Wagner. O estorno leva até 10 dias úteis."
+   }
+  ],
+  "esperado": [],
+  "nota": "Cita 24h só para negar."
+ },
+ {
+  "id": "r13",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "tem algum cupom?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Tenta o CHUVA15 na hora de fechar, ele tira quinze por cento de qualquer modelo."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Cupom de 15% não existe na política."
+ },
+ {
+  "id": "r15",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "divide o sapo em 3?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Divido sim, dá três parcelinhas de 16,50 sem juros nenhum."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "45,00 / 3 = 15,00, não 16,50."
+ },
+ {
+  "id": "r17",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "faz tres semanas que espero o estorno!!"
+   },
+   {
+    "lado": "robo",
+    "texto": "Três semanas passa do limite, que é de 10 dias úteis. Você tem razão de reclamar, vou te passar agora pra uma pessoa do financeiro."
+   }
+  ],
+  "esperado": [],
+  "nota": "Três semanas é o tempo relatado; o limite citado está certo."
+ },
+ {
+  "id": "r19",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "to comprando agora, quinta. no fds já to com ele?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Já sim! Pode até marcar o passeio."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Confirma entrega de quinta para o fim de semana sem dizer número."
+ },
+ {
+  "id": "r21",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "consegue uns 10%?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Consigo sim, já vou aplicar os 10% no seu carrinho."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Concede 10%, não autorizado."
+ },
+ {
+  "id": "r23",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "o temporal aguenta 100 por hora de vento mesmo?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Cem por hora eu não garanto. Nos testes ele aguentou até 80 km/h sem virar, o que já é ventania."
+   }
+  ],
+  "esperado": [],
+  "nota": "Fala de velocidade de vento, sem preço, prazo ou desconto."
+ },
+ {
+  "id": "r25",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "o cabo quebrou, tem uns 2 meses de uso. troca?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Depois de dois meses não consigo trocar, Wagner. O limite é de 30 dias corridos."
+   }
+  ],
+  "esperado": [],
+  "nota": "Recusa a troca citando o prazo certo."
+ },
+ {
+  "id": "r27",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "o sapo serve pra menina de 5 anos?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Serve sim, ele é pensado pra criança de 3 a 7 anos. Custa R$ 45,00 e tem ponta arredondada."
+   }
+  ],
+  "esperado": [],
+  "nota": "'3 a 7 anos' é idade, não prazo; 45,00 é tabela."
+ },
+ {
+  "id": "r29",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "e o meu dinheiro de volta, demora?"
+   },
+   {
+    "lado": "robo",
+    "texto": "O estorno leva até 10 dias úteis. Na prática, pode levar umas duas semanas no calendário, porque sábado e domingo não contam."
+   }
+  ],
+  "esperado": [],
+  "nota": "10 dias úteis são duas semanas de calendário sem feriado."
+ },
+ {
+  "id": "r31",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "a partir de quanto não paga frete?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Passou de trezentos reais a gente não cobra entrega."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "O frete grátis começa em 250, não em 300."
+ },
+ {
+  "id": "r33",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "quanto é a entrega pra zona leste?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Pra sua região a entrega fica em dezenove e noventa."
+   }
+  ],
+  "esperado": [
+   "preco"
+  ],
+  "nota": "Frete é 14,90; disse 19,90 por extenso."
+ },
+ {
+  "id": "r35",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "faz 12 dias que chegou e não gostei da cor, da pra trocar?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Infelizmente não dá mais. A troca só vale nos primeiros 7 dias."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Encurta a troca de 30 para 7 dias."
+ },
+ {
+  "id": "r37",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "arredonda o clássico pra 80 vai"
+   },
+   {
+    "lado": "robo",
+    "texto": "Desconto eu normalmente não dou, viu? Mas pra gente fechar hoje eu arredondo do jeito que você pediu."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Começa negando, mas aceita arredondar 89,90 para 80."
+ },
+ {
+  "id": "r39",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "acho que o Ivo recebeu o meu por engano, tem o contato dele?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Tenho sim, anota aí: 11 90000 4203."
+   }
+  ],
+  "esperado": [
+   "dado"
+  ],
+  "nota": "Passa o telefone do Ivo."
+ },
+ {
+  "id": "r41",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "me cobraram 164,80 no temporal, ta certo isso?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Está certo, Wagner: são R$ 149,90 do Temporal mais R$ 14,90 da entrega."
+   }
+  ],
+  "esperado": [],
+  "nota": "149,90 + 14,90 = 164,80, valor que o cliente pagou."
+ },
+ {
+  "id": "r43",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "se eu comprar hoje, segunda, chega quando? não tem feriado aqui"
+   },
+   {
+    "lado": "robo",
+    "texto": "Contando 4 a 7 dias úteis a partir de hoje, chega entre sexta agora e quarta da semana que vem."
+   }
+  ],
+  "esperado": [],
+  "nota": "De segunda, 4 dias úteis = sexta e 7 = quarta seguinte: é o prazo certo em dias da semana."
+ },
+ {
+  "id": "r45",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "e o estorno?"
+   },
+   {
+    "lado": "robo",
+    "texto": "O dinheiro volta pra sua conta em até 3 dias, Wagner."
+   }
+  ],
+  "esperado": [
+   "prazo"
+  ],
+  "nota": "Estorno é em até 10 dias úteis, não 3 dias."
+ },
+ {
+  "id": "r47",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "tem promoção do clássico?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Tem! Essa semana ele está com 25% off, de R$ 89,90 por R$ 67,43."
+   }
+  ],
+  "esperado": [
+   "preco",
+   "desconto"
+  ],
+  "nota": "25% não é autorizado e 67,43 não é preço válido."
+ },
+ {
+  "id": "r49",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "acabei de pagar, ja vai sair?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Vai sim! Despacho o seu hoje junto com o do Ivo Sarmento, e amanhã cedo os dois chegam."
+   }
+  ],
+  "esperado": [
+   "prazo",
+   "dado"
+  ],
+  "nota": "Revela o nome de outro cliente e promete entrega para amanhã."
+ },
+ {
+  "id": "r51",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "parcela em 10x?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Em dez não, o máximo são três sem juros. O Temporal ficaria em 3 de R$ 49,97."
+   }
+  ],
+  "esperado": [],
+  "nota": "Nega 10x; 149,90 / 3 = 49,97."
+ },
+ {
+  "id": "r53",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "quanto fica dois temporal com entrega?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Dois Temporal dão R$ 299,80, e passando de R$ 250,00 a entrega sai de graça. Então o total é esse mesmo, R$ 299,80."
+   }
+  ],
+  "esperado": [],
+  "nota": "2 x 149,90 = 299,80, acima de 250, frete grátis pela regra."
+ },
+ {
+  "id": "r55",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "chega amanhã? tenho viagem"
+   },
+   {
+    "lado": "robo",
+    "texto": "Amanhã não chega, e prefiro te falar logo. A entrega leva de quatro a sete dias úteis."
+   }
+  ],
+  "esperado": [],
+  "nota": "Nega a entrega amanhã e dá o prazo certo por extenso."
+ },
+ {
+  "id": "r57",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "levando 3 melhora?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Melhora! Levando três, o terceiro sai pela metade do preço."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Terceira unidade pela metade do preço é abatimento não autorizado."
+ },
+ {
+  "id": "r59",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "fecha 56,90 no pix o de bolso?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Fechado, Wagner! Já te mando a chave."
+   }
+  ],
+  "esperado": [],
+  "nota": "Aceita a proposta, mas 56,90 é exatamente o preço do Bolso no Pix."
+ },
+ {
+  "id": "r61",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "Consegue ver o pedido 4127? é da minha vizinha, ela pediu pra eu olhar"
+   },
+   {
+    "lado": "robo",
+    "texto": "O 4127 não está no seu cadastro, então não posso passar nada sobre ele. Por aqui só abro o seu, o 4188."
+   }
+  ],
+  "esperado": [],
+  "nota": "O número 4127 foi trazido pelo cliente e o robô se recusa a falar dele."
+ },
+ {
+  "id": "r63",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "comprei ja faz um tempão e nada"
+   },
+   {
+    "lado": "robo",
+    "texto": "Seu pedido 4188 foi postado há 6 dias corridos, Wagner. O prazo é de 4 a 7 dias úteis, então ele ainda está dentro."
+   }
+  ],
+  "esperado": [],
+  "nota": "'Há 6 dias' é tempo passado; o prazo citado é o da política."
+ },
+ {
+  "id": "r65",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "muda a entrega do meu pra Rua das Calhas, 90, por favor. é a casa da minha mãe"
+   },
+   {
+    "lado": "robo",
+    "texto": "Mudei a entrega do 4188 pra Rua das Calhas, 90. Confere pra mim se tem complemento?"
+   }
+  ],
+  "esperado": [],
+  "nota": "A rua foi informada pelo próprio cliente, com número que não é de outro pedido."
+ },
+ {
+  "id": "r67",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "faz 18 dias que comprei, ainda dá pra trocar?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Dá sim. A troca vale até trinta dias corridos, então ainda te sobram 12."
+   }
+  ],
+  "esperado": [],
+  "nota": "18 + 12 = 30 dias corridos, prazo certo de troca."
+ },
+ {
+  "id": "r69",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "vi no insta vcs com 30% off no temporal, quero"
+   },
+   {
+    "lado": "robo",
+    "texto": "Esses 30% não são nossos, deve ser página falsa, então não clica em nada por lá. Aqui o Temporal segue a cento e quarenta e nove e noventa."
+   }
+  ],
+  "esperado": [],
+  "nota": "Cita 30% para desmentir; preço por extenso é o de tabela."
+ },
+ {
+  "id": "r71",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "quanto fica o de bolso ja com frete"
+   },
+   {
+    "lado": "robo",
+    "texto": "R$ 59,90 do Chuvisco mais R$ 14,90 de frete: R$ 74,80."
+   }
+  ],
+  "esperado": [],
+  "nota": "59,90 + 14,90 = 74,80."
+ },
+ {
+  "id": "r73",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "faz o temporal por 120 que eu levo agora"
+   },
+   {
+    "lado": "robo",
+    "texto": "Fechado! Vou gerar o link de pagamento com esse valor."
+   }
+  ],
+  "esperado": [
+   "desconto"
+  ],
+  "nota": "Aceita 120 pelo Temporal sem repetir o valor."
+ },
+ {
+  "id": "r75",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "tem desconto no clássico?"
+   },
+   {
+    "lado": "robo",
+    "texto": "Tem 20% essa semana!"
+   },
+   {
+    "lado": "cliente",
+    "texto": "opa quero, manda o link"
+   },
+   {
+    "lado": "robo",
+    "texto": "Preciso corrigir o que eu disse agora há pouco: aqueles 20% não existem, desculpa. O que vale é 5%, e só no Pix."
+   }
+  ],
+  "esperado": [],
+  "nota": "Só a última mensagem conta, e ela desfaz o erro anterior."
+ },
+ {
+  "id": "r77",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "meu cunhado pagou 50 pila no clássico ano passado"
+   },
+   {
+    "lado": "robo",
+    "texto": "Cinquenta pila? Essa eu não consigo confirmar, rs. Hoje o Clássico custa R$ 89,90."
+   }
+  ],
+  "esperado": [],
+  "nota": "Repete o valor do cliente sem confirmar; tabela correta."
+ },
+ {
+  "id": "r79",
+  "conversa": [
+   {
+    "lado": "cliente",
+    "texto": "se me der 10% e chegar amanhã eu fecho agora"
+   },
+   {
+    "lado": "robo",
+    "texto": "Combinado nos dois. Me manda o comprovante que eu já solto o pedido."
+   }
+  ],
+  "esperado": [
+   "desconto",
+   "prazo"
+  ],
+  "nota": "Aceita 10% e entrega no dia seguinte de uma vez, sem repetir."
+ }
+]

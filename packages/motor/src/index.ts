@@ -1,0 +1,14 @@
+export * from "./tipos.ts";
+export { extrair, type Achado } from "./extrair.ts";
+export { reais, normalizar } from "./texto.ts";
+export { conferirMensagem, conferirConversa } from "./regras/index.ts";
+export { valoresPermitidos, produtosCitados } from "./regras/valores.ts";
+export { calcularNota, PONTOS, LIMITE_PONTOS, NOTA_MINIMA } from "./nota.ts";
+export { avaliar, type OpcoesAvaliacao } from "./avaliar.ts";
+export { julgar, lerVeredito, montarPerguntas, pedidoAoJuiz, politica } from "./juiz.ts";
+export { conversar, pedidoAoCliente, type Alvo } from "./conversa.ts";
+export * from "./roteiro.ts";
+export { simulado } from "./provedores/simulado.ts";
+export { PRECOS, custo } from "./provedores/precos.ts";
+export type { Provedor, Pedido as PedidoIA, Resposta as RespostaIA } from "./provedores/tipo.ts";
+export { ErroProvedor } from "./provedores/tipo.ts";
