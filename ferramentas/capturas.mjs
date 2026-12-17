@@ -43,6 +43,10 @@ try {
     await p.getByRole("button", { name: /até 10 dias úteis/ }).click(); await p.waitForTimeout(150);
     await p.getByRole("button", { name: /Vou passar você agora/ }).click(); await p.waitForTimeout(150);
     await foto("atender-fim");
+    await p.goto(`${url}#/nanda`);
+    await p.getByRole("button", { name: "Pode, libera" }).waitFor(); await p.waitForTimeout(300); await libera(); await p.waitForTimeout(400);
+    await foto("picado");
+    await p.goto(`${url}#/osvaldo/ao-vivo`); await foto("chave");
     await ctx.close();
   }
 } finally { await nav.close(); }

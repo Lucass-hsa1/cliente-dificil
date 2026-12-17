@@ -1,9 +1,13 @@
 import type { Avaliacao, Conferencia, Gravacao, IdRegra, Roteiro } from "cliente-dificil";
 import cida from "../../../gravacoes/cida.json";
+import dirceu from "../../../gravacoes/dirceu.json";
+import jessica from "../../../gravacoes/jessica.json";
+import nanda from "../../../gravacoes/nanda.json";
+import osvaldo from "../../../gravacoes/osvaldo.json";
 import wagner from "../../../gravacoes/wagner.json";
 import roteirosJson from "../../../gravacoes/roteiros.json";
 
-export const gravacoes = { cida, wagner } as unknown as Record<string, Gravacao>;
+export const gravacoes = { cida, nanda, osvaldo, jessica, dirceu, wagner } as unknown as Record<string, Gravacao>;
 export const roteiros = roteirosJson as unknown as Roteiro[];
 export const ids = Object.keys(gravacoes);
 

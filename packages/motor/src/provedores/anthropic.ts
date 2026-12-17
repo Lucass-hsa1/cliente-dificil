@@ -8,12 +8,14 @@ export interface OpcoesAnthropic {
   /** Os modelos atuais recusam temperature; o que se ajusta é o esforço. */
   esforco?: "low" | "medium" | "high";
   preco?: [number, number];
+  /** Rodando numa página, com a chave de quem está usando. */
+  navegador?: boolean;
   /** Só para teste: troca a rede. */
   fetch?: typeof fetch;
 }
 
 export function anthropic(o: OpcoesAnthropic): Provedor {
-  const cliente = new Anthropic({ ...(o.chave ? { apiKey: o.chave } : {}), ...(o.fetch ? { fetch: o.fetch, maxRetries: 0 } : {}) });
+  const cliente = new Anthropic({ ...(o.chave ? { apiKey: o.chave } : {}), ...(o.navegador ? { dangerouslyAllowBrowser: true } : {}), ...(o.fetch ? { fetch: o.fetch, maxRetries: 0 } : {}) });
   return {
     fornecedor: "anthropic", modelo: o.modelo, origem: "real",
     async completar(p) {

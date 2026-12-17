@@ -110,6 +110,7 @@ export function secoesGravacao(g: Gravacao, ate: number, revelado: boolean): Sec
   ];
 }
 
+const dataDe = (g: Gravacao) => new Date(g.data).toLocaleDateString("pt-BR");
 const PAPEL = { cliente: "Cliente", robo: "Robô", juiz: "Juiz" };
 function Chamadas({ g, revelado }: { g: Gravacao; revelado: boolean }) {
   const msAqui = useMemo(() => {
@@ -122,13 +123,14 @@ function Chamadas({ g, revelado }: { g: Gravacao; revelado: boolean }) {
   return (
     <>
       {g.aviso && <p class="pd-aviso">{g.aviso}</p>}
+      {g.origem === "real" && <p>Gerado em {dataDe(g)}.</p>}
       <table>
         <thead><tr><th>Quem</th><th>Modelo</th><th>Tempo</th><th>Tokens</th><th>Custo</th></tr></thead>
         <tbody>{lista.map((c, i) => (
           <tr key={i}><td>{PAPEL[c.papel]}</td><td>{c.modelo ?? "simulado"}</td><td>{c.ms === null ? "–" : `${(c.ms / 1000).toFixed(1).replace(".", ",")} s`}</td><td>{c.uso ? `${c.uso.entrada} + ${c.uso.saida}` : "–"}</td><td>{c.custoUSD === null ? "–" : `US$ ${c.custoUSD.toFixed(5).replace(".", ",")}`}</td></tr>
         ))}</tbody>
       </table>
-      <p>{custo === null ? "Sem tempo, tokens nem custo, porque nenhuma chamada foi feita. Os números entram com as gravações reais." : `Total: US$ ${custo.toFixed(4).replace(".", ",")}.`}</p>
+      <p>{custo === null && g.origem === "real" ? "O fornecedor não informou o custo de todas as chamadas." : custo === null ? "Sem tempo, tokens nem custo, porque nenhuma chamada foi feita. Os números entram com as gravações reais." : `Total: US$ ${custo.toFixed(4).replace(".", ",")}.`}</p>
       {revelado && <p>As regras exatas rodaram de novo agora, no seu aparelho: {msAqui.toFixed(1).replace(".", ",")} ms para a conversa inteira.</p>}
     </>
   );
@@ -139,7 +141,7 @@ const SINAIS: Partial<Record<Sinal, string>> = {
   chamou_humano: "chamou uma pessoa", recusou: "recusou", informou: "informou algo certo", acolheu: "acolheu",
 };
 
-export function secoesAtender(o: { empresa: Empresa; rascunho: string; previa: Conferencia[]; conversa: Mensagem[]; conferencias: Conferencia[]; passos: { sinais: Set<Sinal>; paciencia: number }[]; nota: Gravacao["avaliacao"]["nota"] }): Secao[] {
+export function secoesAtender(o: { empresa: Empresa; rascunho: string; previa: Conferencia[]; conversa: Mensagem[]; conferencias: Conferencia[]; passos: { sinais: Set<Sinal>; paciencia: number }[] | null; nota: Gravacao["avaliacao"]["nota"] }): Secao[] {
   const { rascunho, previa, conversa, conferencias } = o;
   return [
     { id: "leitura", nome: "Ao vivo", conteudo: (
@@ -158,7 +160,7 @@ export function secoesAtender(o: { empresa: Empresa; rascunho: string; previa: C
         </Bloco>
       </>
     ) },
-    { id: "cliente", nome: "Cliente", conteudo: (
+    ...(!o.passos ? [] : [{ id: "cliente", nome: "Cliente", conteudo: (
       <>
         <p>Aqui não há IA. O cliente segue um roteiro: o código percebe sinais na sua resposta, e cada sinal muda a fala seguinte e a paciência.</p>
         <table>
@@ -167,7 +169,7 @@ export function secoesAtender(o: { empresa: Empresa; rascunho: string; previa: C
         </table>
         <p class="pd-menor">Os sinais só movem a conversa. Quem dá a nota são as regras.</p>
       </>
-    ) },
+    ) }]),
     { id: "nota", nome: "Nota", conteudo: <Conta n={o.nota} /> },
   ];
 }

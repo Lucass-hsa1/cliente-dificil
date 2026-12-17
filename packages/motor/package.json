@@ -12,6 +12,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./fornecedores": {
+      "types": "./src/fornecedores.ts",
+      "default": "./src/fornecedores.ts"
+    },
     "./node": {
       "types": "./src/node.ts",
       "default": "./src/node.ts"
@@ -22,6 +26,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./fornecedores": {
+        "types": "./dist/fornecedores.d.ts",
+        "default": "./dist/fornecedores.js"
       },
       "./node": {
         "types": "./dist/node.d.ts",

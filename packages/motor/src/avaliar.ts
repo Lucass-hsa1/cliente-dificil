@@ -25,7 +25,7 @@ export async function avaliar(conversa: Mensagem[], empresa: Empresa, cliente: C
   let chamadas: Chamada[] = [];
   let descartados: string[] = [];
   if (o.juiz) {
-    const r = await julgar(o.juiz, conversa, empresa, cliente, duvidas, o.votos);
+    const r = await julgar(o.juiz, conversa, empresa, cliente, duvidas, o.votos, exatas.filter((c) => c.situacao !== "incerto" && c.decididoPor === "regra"));
     conferencias = [...exatas.filter((c) => c.situacao !== "incerto"), ...r.conferencias];
     ({ chamadas, descartados } = r);
   }

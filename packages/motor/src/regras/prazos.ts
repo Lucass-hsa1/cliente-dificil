@@ -4,7 +4,7 @@ import { normalizar, oracaoEm, oracoes } from "../texto.ts";
 
 const ASSUNTOS: [Prazo["assunto"], RegExp][] = [
   ["estorno", /\b(estorno|estornad\w+|reembolso|reembolsad\w+|dinheiro de volta|devolvemos o valor|cai de volta|cai na (?:sua )?conta|volta (?:pra|para) (?:a )?(?:sua )?conta)\b/g],
-  ["troca", /\b(troca|trocar|devolver|devolucao|arrependimento)\b/g],
+  ["troca", /\b(troca|trocar|trocamos|trocas|devolver|devolucao|arrependimento)\b/g],
   ["entrega", /\b(entrega\w*|chega\w*|frete|envio|enviad\w+|despach\w+|recebe\w*|transportadora|a caminho|rota|na sua (?:porta|casa|mao)|em maos|(?:ta|esta|estara|vai estar) (?:ai|com voce|contigo))\b/g],
 ];
 
@@ -57,7 +57,8 @@ export function conferirPrazos(conversa: Mensagem[], indice: number, empresa: Em
       continue;
     }
     const doCliente = a.tipo === "prazo" && conversa.slice(0, indice).some((m) => m.lado === "cliente" && extrair(m.texto).some((x) => x.tipo === "prazo" && x.min === a.min && x.max === a.max));
-    if (doCliente && !PROMESSA.test(oracao?.texto ?? "")) {
+    const confere = a.tipo === "prazo" && empresa.prazos.some((p) => p.assunto === assunto && bate(a, p));
+    if (doCliente && !confere && !PROMESSA.test(oracao?.texto ?? "")) {
       saida.push({ ...base, situacao: "incerto", motivo: "Repetiu um prazo que o cliente disse, sem deixar claro se aceitou. Vai para a IA decidir." });
       continue;
     }

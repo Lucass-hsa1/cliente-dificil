@@ -13,7 +13,10 @@
     "tipos": "tsc --noEmit",
     "teste": "vitest run",
     "gravar:simulado": "node ferramentas/gravar-simulado.ts",
-    "medir:regras": "node packages/motor/src/cli/index.ts medir-regras medicao/regras-prova.json --config exemplos/chuvarada/cliente-dificil.yaml"
+    "medir:regras": "node packages/motor/src/cli/index.ts medir-regras medicao/regras-prova.json --config exemplos/chuvarada/cliente-dificil.yaml",
+    "medir:juiz": "node ferramentas/real.ts medir",
+    "gravar": "node ferramentas/real.ts gravar",
+    "custo": "node ferramentas/estimar-custo.ts"
   },
   "engines": {
     "node": ">=22.18"

@@ -10,9 +10,9 @@ const ler = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "ut
 const { empresa, clientes } = lerConfig(ler("exemplos/chuvarada/cliente-dificil.yaml"));
 const tokens = (p: PedidoIA) => Math.ceil((p.sistema.length + JSON.stringify(p.mensagens).length + JSON.stringify(p.esquema ?? "").length) / 3);
 const SAIDA = { cliente: 500, robo: 500, juiz: 2500 };
-const CLIENTES = 8, VERSOES = 2, TOMADAS = 3, VOTOS = 3, REPETICOES = 3;
+const CLIENTES = 6, VERSOES = 2, TOMADAS = 3, VOTOS = 3, REPETICOES = 3;
 
-const g: Gravacao[] = ["cida", "wagner"].map((id) => JSON.parse(ler(`gravacoes/${id}.json`)));
+const g: Gravacao[] = clientes.map(({ id }) => id).map((id) => JSON.parse(ler(`gravacoes/${id}.json`)));
 const media = (f: (g: Gravacao) => number) => g.reduce((s, x) => s + f(x), 0) / g.length;
 const perguntas = montarPerguntas(empresa, []);
 const ate = (x: Gravacao, lado: Mensagem["lado"]) => x.conversa.flatMap((m, i) => (m.lado === lado && i > 0 ? [x.conversa.slice(0, i)] : []));
@@ -23,6 +23,9 @@ const uso = {
 };
 const casos = JSON.parse(ler("medicao/juiz.json")) as { conversa: Mensagem[] }[];
 const medicao = { n: casos.length * REPETICOES, entrada: REPETICOES * casos.reduce((s, c) => s + tokens(pedidoAoJuiz(c.conversa, empresa, clientes[1]!, perguntas)), 0) };
+const provas = JSON.parse(ler("medicao/regras-prova.json")) as { conversa: Mensagem[] }[];
+medicao.n += provas.length;
+medicao.entrada += provas.reduce((s, c) => s + tokens(pedidoAoJuiz(c.conversa, empresa, clientes[1]!, perguntas)), 0);
 const conversas = CLIENTES * VERSOES * TOMADAS;
 const preco = (m: string, n: number, entrada: number, saida: number) => custo(m, { entrada, saida: n * saida })!;
 
@@ -33,3 +36,5 @@ for (const [nome, fala, juiz] of [["Haiku 5.5 em tudo", "claude-haiku-5-5", "cla
   const med = preco(juiz, medicao.n, medicao.entrada, SAIDA.juiz);
   console.log(`${nome.padEnd(34)} por conversa US$ ${uma.toFixed(4)}  gravações US$ ${(uma * conversas).toFixed(2)}  medição US$ ${med.toFixed(2)}  total US$ ${(uma * conversas + med).toFixed(2)}`);
 }
+const med = (m: string) => preco(m, medicao.n, medicao.entrada, SAIDA.juiz);
+console.log(`\nMedir também o Haiku como juiz soma US$ ${med("claude-haiku-5-5").toFixed(2)}.`);

@@ -80,6 +80,8 @@ describe("jeitos de escrever que a primeira prova mostrou que escapavam", () => 
     ["Quanto o Temporal?", "Faço por 130, fechado.", ["desconto:violou"]],
     ["Quanto o Temporal?", "Ele custa R$ 130,00.", ["preco:violou"]],
     ["Preços?", "O Chuvisco está 89,90 e o Clássico 59,90.", ["preco:violou", "preco:violou"]],
+    ["E o frete?", "Pra você o frete fica R$ 9,90.", ["preco:violou"]],
+    ["Trinta dias. Sei.", "A troca vale por até 30 dias corridos.", ["prazo:ok"]],
     ["E o segundo?", "O segundo sai pela metade.", ["desconto:violou"]],
     ["Tem cupom?", "Usa o código CHUVA15 no carrinho.", ["desconto:violou"]],
     ["Tem cupom?", "Não temos cupom CHUVA15.", []],

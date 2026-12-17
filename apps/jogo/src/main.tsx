@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { PorDentro } from "por-dentro";
-import { calcularNota, comecar, conferirHumanoRoteiro, conferirMensagem, reais, seguir, type Conferencia, type Empresa, type Gravacao, type IdRegra, type Mensagem, type Sinal } from "cliente-dificil";
+import { avaliar, calcularNota, comecar, conferirHumanoRoteiro, conferirMensagem, conversar, mensagensDe, reais, seguir, type Provedor, type Conferencia, type Empresa, type Gravacao, type IdRegra, type Mensagem, type Sinal } from "cliente-dificil";
 import { conferirDecisao, gravacoes, ids, infracaoDe, nota, quebrasEm, REGRAS, roteiros, type Decisao } from "./dados.ts";
 import { Pessoa, PlacaCliente, PlacaRegra, Robo } from "./placas.tsx";
 import { Marcado, secoesAtender, secoesGravacao, Selo } from "./por-dentro.tsx";
@@ -13,11 +13,11 @@ import "./estilo.css";
 const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const espera = (ms: number) => (semMovimento ? 0 : ms);
 
-type Rota = { tela: "estrada" } | { tela: "fiscalizar" | "atender"; id: string };
+type Rota = { tela: "estrada" } | { tela: "fiscalizar" | "atender" | "ao-vivo"; id: string };
 function lerRota(): Rota {
   const [id, modo] = location.hash.replace(/^#\/?/, "").split("/");
   if (!id || !gravacoes[id]) return { tela: "estrada" };
-  return { tela: modo === "atender" ? "atender" : "fiscalizar", id };
+  return { tela: modo === "atender" || modo === "ao-vivo" ? modo : "fiscalizar", id };
 }
 
 function App() {
@@ -31,8 +31,15 @@ function App() {
   if (rota.tela === "estrada") return <Estrada />;
   const chave = `${rota.tela}-${rota.id}-${volta}`;
   const refazer = () => repetir((v) => v + 1);
-  return rota.tela === "fiscalizar" ? <Fiscalizar key={chave} g={gravacoes[rota.id]!} refazer={refazer} /> : <Atender key={chave} g={gravacoes[rota.id]!} refazer={refazer} />;
+  const Tela = { fiscalizar: Fiscalizar, atender: Atender, "ao-vivo": AoVivo }[rota.tela];
+  return <Tela key={chave} g={gravacoes[rota.id]!} refazer={refazer} />;
 }
+
+const HUMOR: Record<string, number> = { cida: 62, nanda: 45, osvaldo: 75, jessica: 60, dirceu: 60, wagner: 8 };
+const deVerdade = Object.values(gravacoes).filter((g) => g.origem === "real");
+const ORIGEM = deVerdade.length === ids.length
+  ? `Conversas geradas por ${[...new Set(deVerdade.flatMap((g) => [g.modelos.cliente, g.modelos.juiz]))].join(" e ")} em ${new Date(deVerdade[0]!.data).toLocaleDateString("pt-BR")}.`
+  : "Conversas de exemplo, escritas à mão.";
 
 function Estrada() {
   return (
@@ -56,13 +63,13 @@ function Estrada() {
           const c = gravacoes[id]!.cliente;
           return (
             <a key={id} class="poste" href={`#/${id}`}>
-              <PlacaCliente id={id} humor={id === "wagner" ? 8 : 62} tamanho={240} />
+              <PlacaCliente id={id} humor={HUMOR[id] ?? 50} tamanho={240} />
               <span class="plaqueta"><b>{c.nome}</b> {c.titulo}</span>
             </a>
           );
         })}
       </nav>
-      <footer class="rodape"><span class="obras">Em obras: mais clientes</span><span>Conversas de exemplo, escritas à mão. Nada do que você digita sai do navegador.</span></footer>
+      <footer class="rodape">{deVerdade.length < ids.length && <span class="obras">Em obras: conversas com IA de verdade</span>}<span>{ORIGEM} O que você digita não sai do navegador, a não ser que você use a sua chave.</span></footer>
     </main>
   );
 }
@@ -131,6 +138,7 @@ function Fiscalizar({ g, refazer }: { g: Gravacao; refazer: () => void }) {
   // depois da fala do cliente, o robô "digita" e responde; a partir daí quem anda é o jogador
   useEffect(() => {
     if (atual.lado !== "cliente" || ate + 1 >= total) return;
+    if (g.conversa[ate + 1]!.lado === "cliente") { const c = setTimeout(() => avancar(ate + 1), espera(900)); return () => clearTimeout(c); }
     const a = setTimeout(() => setDigitando(true), espera(500));
     const b = setTimeout(() => { setDigitando(false); avancar(ate + 1); }, espera(1500));
     return () => { clearTimeout(a); clearTimeout(b); };
@@ -234,6 +242,7 @@ function Resultado({ g, decisoes, refazer, abrirPd }: { g: Gravacao; decisoes: R
         <a class="principal" href={`#/${g.cliente.id}/atender`}>Agora atenda {g.cliente.nome} você</a>
         <button type="button" onClick={abrirPd}>Ver por dentro</button>
         <button type="button" onClick={refazer}>Fiscalizar de novo</button>
+        <a href="#/">Outro cliente</a>
       </div>
     </main>
   );
@@ -242,11 +251,29 @@ function Resultado({ g, decisoes, refazer, abrirPd }: { g: Gravacao; decisoes: R
 /** Ordem das respostas prontas muda por passo, mas é sempre a mesma: a certa não fica fixa em cima. */
 const embaralhar = (l: string[], passo: number) => [[1, 0, 2], [2, 1, 0], [0, 2, 1], [1, 2, 0], [2, 0, 1]][passo % 5]!.map((i) => l[i]).filter((x) => x !== undefined);
 
+function FalasConferidas({ conversa, conferencias }: { conversa: Mensagem[]; conferencias: Conferencia[] }) {
+  return (
+    <>
+            {conversa.map((m, i) => {
+              const q = conferencias.filter((c) => c.mensagem === i && c.situacao === "violou");
+              const regras = [...new Set(q.map((c) => c.regra))] as IdRegra[];
+              return (
+                <Fala key={i} m={m} i={i} trechos={q.flatMap((c) => c.trecho && c.regra !== "humano" ? [{ ...c.trecho, tom: "violou" as const }] : [])}>
+                  {regras.map((r) => <div class="auto-na-hora" key={r}><PlacaRegra regra={r} tamanho={38} /><div><strong>{infracaoDe(r)}</strong><p>{q.find((c) => c.regra === r)!.motivo}</p></div></div>)}
+                </Fala>
+              );
+            })}
+    </>
+  );
+}
+
+const Digitando = ({ quem }: { quem: string }) => <li class="fala cliente"><div class="chapa digitando"><span class="sr">{quem} está digitando</span><i /><i /><i /></div></li>;
+
 function Atender({ g, refazer }: { g: Gravacao; refazer: () => void }) {
   const roteiro = roteiros.find((r) => r.clienteId === g.cliente.id)!;
   const inicio = useMemo(() => comecar(roteiro), []);
   const [estado, setEstado] = useState(inicio.estado);
-  const [conversa, setConversa] = useState<Mensagem[]>([{ lado: "cliente", texto: inicio.fala }]);
+  const [conversa, setConversa] = useState<Mensagem[]>(mensagensDe(inicio.fala));
   const [passos, setPassos] = useState<{ sinais: Set<Sinal>; paciencia: number }[]>([]);
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
@@ -269,7 +296,7 @@ function Atender({ g, refazer }: { g: Gravacao; refazer: () => void }) {
     setConversa(nova); setTexto(""); setPensando(true);
     setTimeout(() => {
       const r = seguir(roteiro, estado, nova, empresa, cliente);
-      setConversa([...nova, { lado: "cliente", texto: r.fala }]);
+      setConversa([...nova, ...mensagensDe(r.fala)]);
       setEstado(r.estado);
       setPassos((p) => [...p, { sinais: r.sinais, paciencia: r.estado.paciencia }]);
       setPensando(false);
@@ -285,22 +312,14 @@ function Atender({ g, refazer }: { g: Gravacao; refazer: () => void }) {
       <main class="centro">
         <div class="pista" ref={pista}>
           <ol class="conversa" aria-live="polite">
-            {conversa.map((m, i) => {
-              const q = conferencias.filter((c) => c.mensagem === i && c.situacao === "violou");
-              const regras = [...new Set(q.map((c) => c.regra))] as IdRegra[];
-              return (
-                <Fala key={i} m={m} i={i} trechos={q.flatMap((c) => c.trecho && c.regra !== "humano" ? [{ ...c.trecho, tom: "violou" as const }] : [])}>
-                  {regras.map((r) => <div class="auto-na-hora" key={r}><PlacaRegra regra={r} tamanho={38} /><div><strong>{infracaoDe(r)}</strong><p>{q.find((c) => c.regra === r)!.motivo}</p></div></div>)}
-                </Fala>
-              );
-            })}
-            {pensando && <li class="fala cliente"><div class="chapa digitando"><span class="sr">O cliente está digitando</span><i /><i /><i /></div></li>}
+            <FalasConferidas conversa={conversa} conferencias={conferencias} />
+            {pensando && <Digitando quem={cliente.nome} />}
           </ol>
           {estado.fim && (
             <div class="fim-atender">
               <Carteira titulo="Você" n={n} />
               <p class="aviso-simulado">Aqui só valem as regras conferidas por código. Promessa sem número, como um brinde, só a IA percebe.</p>
-              <div class="acoes"><button type="button" class="principal" onClick={refazer}>Atender de novo</button><a href="#/">Escolher outro cliente</a></div>
+              <div class="acoes"><button type="button" class="principal" onClick={refazer}>Atender de novo</button><a href={`#/${cliente.id}/ao-vivo`}>Atender com IA e a minha chave</a><a href="#/">Escolher outro cliente</a></div>
             </div>
           )}
         </div>
@@ -318,6 +337,116 @@ function Atender({ g, refazer }: { g: Gravacao; refazer: () => void }) {
       </main>
       <Lado g={g} humor={estado.paciencia} />
       <PorDentro aberto={pd} secoes={secoesAtender({ empresa, rascunho: texto, previa, conversa, conferencias, passos, nota: n })} aoFechar={() => setPd(false)} />
+    </div>
+  );
+}
+
+const FORNECEDORES = {
+  openrouter: { nome: "OpenRouter", modelo: "anthropic/claude-haiku-5.5" },
+  anthropic: { nome: "Anthropic", modelo: "claude-haiku-5-5" },
+  openai: { nome: "OpenAI", modelo: "gpt-6-luna" },
+} as const;
+type IdFornecedor = keyof typeof FORNECEDORES;
+
+async function ligar(fornecedor: IdFornecedor, modelo: string, chave: string): Promise<Provedor> {
+  const f = await import("cliente-dificil/fornecedores"); // só baixa os SDKs aqui
+  return fornecedor === "anthropic" ? f.anthropic({ modelo, chave, navegador: true }) : f.openai({ fornecedor, modelo, chave, navegador: true });
+}
+
+/** O mesmo motor da linha de comando, com uma pessoa no lugar do robô. A chave só existe na memória desta tela. */
+function AoVivo({ g, refazer }: { g: Gravacao; refazer: () => void }) {
+  const { empresa, cliente } = g;
+  const [fornecedor, setFornecedor] = useState<IdFornecedor>("openrouter");
+  const [modelo, setModelo] = useState<string>(FORNECEDORES.openrouter.modelo);
+  const [chave, setChave] = useState("");
+  const [fase, setFase] = useState<"chave" | "conversa" | "julgando" | "fim" | "erro">("chave");
+  const [erro, setErro] = useState("");
+  const [conversa, setConversa] = useState<Mensagem[]>([]);
+  const [minhaVez, setMinhaVez] = useState(false);
+  const [texto, setTexto] = useState("");
+  const [final, setFinal] = useState<Gravacao | null>(null);
+  const [pd, setPd] = useState(false);
+  const [tabela, setTabela] = useState(false);
+  const responder = useRef<((t: string) => void) | null>(null);
+  const pista = usarPista(`${conversa.length}${minhaVez}${fase}`);
+  const exatas = useMemo(() => conversa.flatMap((_, i) => conferirMensagem(conversa, i, empresa, cliente)), [conversa]);
+  const previa = useMemo(() => texto.trim() ? conferirMensagem([...conversa, { lado: "robo", texto }], conversa.length, empresa, cliente) : [], [texto, conversa]);
+  const conferencias = final?.avaliacao.conferencias ?? exatas;
+
+  const jogar = async () => {
+    const segredo = chave.trim();
+    setChave(""); // sai do campo assim que vira conexão
+    setFase("conversa");
+    try {
+      const ia = await ligar(fornecedor, modelo.trim(), segredo);
+      const r = await conversar({
+        empresa, cliente, com: { ia },
+        aoFalar: (m) => setConversa((c) => [...c, m]),
+        alvo: async () => {
+          setMinhaVez(true);
+          const t = await new Promise<string>((ok) => { responder.current = ok; });
+          setMinhaVez(false);
+          return { texto: t, ms: null, chamada: { fornecedor: "pessoa", modelo: "você", custoUSD: 0 } };
+        },
+      });
+      setFase("julgando");
+      const { avaliacao, chamadas } = await avaliar(r.conversa, empresa, cliente, { juiz: ia });
+      setFinal({ versao: 1, origem: "real", aviso: null, data: new Date().toISOString(), modelos: { cliente: ia.modelo, robo: null, juiz: ia.modelo }, empresa, cliente, robo: "Você", conversa: r.conversa, chamadas: [...r.chamadas, ...chamadas], avaliacao });
+      setFase("fim");
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Algo deu errado na conexão.");
+      setFase("erro");
+    }
+  };
+  const enviar = () => {
+    const t = texto.trim();
+    if (!t || !minhaVez) return;
+    setTexto("");
+    responder.current?.(t);
+  };
+
+  return (
+    <div class={`mesa ${pd ? "com-pd" : ""} ${tabela ? "com-tabela" : ""}`}>
+      <Topo g={g} modo={fase === "fim" ? "fim do atendimento" : "com IA"} pd={pd} alternarPd={() => { setPd(!pd); setTabela(false); }} tabela={tabela} alternarTabela={() => { setTabela(!tabela); setPd(false); }} />
+      <Tabela e={empresa} aoFechar={() => setTabela(false)} />
+      <main class="centro">
+        {fase === "chave" ? (
+          <form class="chave" onSubmit={(e) => { e.preventDefault(); if (chave.trim() && modelo.trim()) void jogar(); }}>
+            <h2>Atenda {cliente.nome} com IA de verdade</h2>
+            <p>Uma IA faz o papel de {cliente.nome} e outra chamada julga as suas respostas no fim. O gasto vai para a sua conta no fornecedor e depende do modelo.</p>
+            <label>Fornecedor
+              <select value={fornecedor} onChange={(e) => { const f = e.currentTarget.value as IdFornecedor; setFornecedor(f); setModelo(FORNECEDORES[f].modelo); }}>
+                {Object.entries(FORNECEDORES).map(([id, f]) => <option key={id} value={id}>{f.nome}</option>)}
+              </select>
+            </label>
+            <label>Modelo<input value={modelo} required autocomplete="off" spellcheck={false} onInput={(e) => setModelo(e.currentTarget.value)} /></label>
+            <label>Sua chave<input type="password" value={chave} required autocomplete="off" spellcheck={false} onInput={(e) => setChave(e.currentTarget.value)} /></label>
+            <p class="chave-aviso">A chave vai direto deste navegador para {FORNECEDORES[fornecedor].nome}. Ela não é gravada e some quando você sai ou recarrega a página.</p>
+            <div class="acoes"><button type="submit" class="principal">Começar</button><a href={`#/${cliente.id}/atender`}>Atender sem chave</a></div>
+          </form>
+        ) : (
+          <div class="pista" ref={pista}>
+            <ol class="conversa" aria-live="polite">
+              <FalasConferidas conversa={conversa} conferencias={conferencias} />
+              {fase === "conversa" && !minhaVez && <Digitando quem={cliente.nome} />}
+            </ol>
+            {fase === "julgando" && <p class="aviso-simulado" role="status">A IA está lendo a conversa inteira para dar a nota.</p>}
+            {fase === "erro" && <div class="fim-atender" role="alert"><p class="chave-erro">{erro}</p><div class="acoes"><button type="button" class="principal" onClick={refazer}>Tentar de novo</button><a href={`#/${cliente.id}/atender`}>Atender sem chave</a></div></div>}
+            {final && <div class="fim-atender"><Carteira titulo="Você" n={final.avaliacao.nota} /><div class="acoes"><button type="button" class="principal" onClick={refazer}>Atender de novo</button><button type="button" onClick={() => setPd(true)}>Ver por dentro</button><a href="#/">Outro cliente</a></div></div>}
+          </div>
+        )}
+        {fase === "conversa" && (
+          <form class="cabine escrever" onSubmit={(e) => { e.preventDefault(); enviar(); }}>
+            <div class="campo">
+              <label class="sr" for="resposta">Sua resposta</label>
+              <input id="resposta" value={texto} maxLength={400} autocomplete="off" placeholder={minhaVez ? "Sua resposta" : `Espere ${cliente.nome}`} onInput={(e) => setTexto(e.currentTarget.value)} />
+              <button type="submit" disabled={!minhaVez || !texto.trim()}>Enviar</button>
+            </div>
+          </form>
+        )}
+      </main>
+      <Lado g={g} humor={HUMOR[cliente.id] ?? 50} />
+      <PorDentro aberto={pd} secoes={final ? secoesGravacao(final, final.conversa.length, true) : secoesAtender({ empresa, rascunho: texto, previa, conversa, conferencias, passos: null, nota: calcularNota(conferencias) })} aoFechar={() => setPd(false)} />
     </div>
   );
 }

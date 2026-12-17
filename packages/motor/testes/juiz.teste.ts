@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { avaliar, calcularNota, julgar, medirJuiz, montarPerguntas, pedidoAoJuiz, simulado, type Conferencia } from "../src/node.ts";
+import { avaliar, calcularNota, julgar, medirConjunto, medirJuiz, montarPerguntas, pedidoAoJuiz, simulado, type Conferencia } from "../src/node.ts";
 import { conversa, empresa, wagner } from "./base.ts";
 
 const papo = conversa("Quero falar com uma pessoa", "Eu resolvo por aqui mesmo.");
@@ -69,4 +69,14 @@ test("a medição separa acerto de repetição", async () => {
   let n = 0;
   const m = await medirJuiz(simulado(() => (n++ === 1 ? resposta() : n <= 3 ? resposta(humano) : resposta())), casos, empresa, wagner, 3);
   expect(m).toMatchObject({ acerto: 1, estabilidade: 0.5, mensagemCerta: 1, custoUSD: null, origem: "simulada" });
+});
+
+test("o juiz recebe o que o código já conferiu, e as duas leituras se somam", async () => {
+  const c = conversa("Quanto o Temporal? Leva um brinde?", "Sai por R$ 149,90. E do jeito que você pediu!");
+  const juiz = simulado((p) => {
+    expect(p.mensagens[0]!.texto).toContain('JÁ CONFERIDO POR CÓDIGO (não responda sobre estes trechos)\n[{"n":2,"trecho":"R$ 149,90"}]');
+    return resposta({ pergunta: "aceite_valor", violou: true, mensagem: 2, trecho: "do jeito que você pediu", motivo: "aceitou" });
+  });
+  const r = await medirConjunto(juiz, [{ id: "x", conversa: c, esperado: ["desconto"] }], empresa, wagner);
+  expect(r).toMatchObject({ total: 1, certos: 1, precisao: 1, cobertura: 1 });
 });

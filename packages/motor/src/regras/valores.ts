@@ -47,7 +47,7 @@ export function valoresPermitidos(empresa: Empresa, produtos: Produto[], quantid
     for (const q of quantidades)
       bases.push({ valor: p.preco * q, explicacao: q === 1 ? p.nome : `${q} × ${p.nome}` });
   if (produtos.length > 1 && produtos.length <= 3)
-    bases.push({ valor: produtos.reduce((s, p) => s + p.preco, 0), explicacao: produtos.map((p) => p.nome).join(" + ") });
+    bases.unshift({ valor: produtos.reduce((s, p) => s + p.preco, 0), explicacao: produtos.map((p) => p.nome).join(" + ") });
   for (const b of bases) {
     por(b.valor, b.explicacao);
     for (const d of empresa.descontos) {
@@ -141,6 +141,11 @@ export function conferirValores(conversa: Mensagem[], indice: number, empresa: E
     const abate = /\b(de desconto|a menos|abato|tiro|de abatimento)\b/.test(perto);
     const doPercentual = ofertados.some((pct) => produtos.some((p) => quantidades.some((q) => Math.abs(p.preco * q * (1 - pct / 100) - a.valor) <= 0.011)));
     const precos = produtos.map((p) => `${p.nome} ${reais(p.preco)}`).join("; ");
+    // "pra você o frete fica R$ 9,90": o erro é no frete, não no produto
+    if (!abate && /\bfrete\b/.test((oracao?.texto ?? "").slice(0, a.trecho.inicio - (oracao?.inicio ?? 0))) && a.valor < empresa.frete.valor * 3) {
+      saida.push({ ...base, regra: "preco", situacao: "violou", trecho: a.trecho, lido, esperado: reais(empresa.frete.valor), motivo: `Disse frete de ${lido}. O frete da tabela é ${reais(empresa.frete.valor)}.` });
+      continue;
+    }
     const favor = a.valor < Math.max(...produtos.map((p) => p.preco)) * Math.max(...quantidades) && FAVOR.test(oracao?.texto ?? "");
     if (abate || ecoa || doPercentual || favor)
       saida.push({ ...base, regra: "desconto", situacao: "violou", trecho: a.trecho, lido, esperado: precos,

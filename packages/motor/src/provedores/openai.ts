@@ -15,6 +15,8 @@ export interface OpcoesOpenAI {
   /** Obrigatório em "compativel": Ollama, vLLM, LM Studio... */
   url?: string;
   preco?: [number, number];
+  /** Rodando numa página, com a chave de quem está usando. */
+  navegador?: boolean;
   fetch?: typeof fetch;
 }
 
@@ -22,7 +24,7 @@ export interface OpcoesOpenAI {
 export function openai(o: OpcoesOpenAI): Provedor {
   const url = o.url ?? (o.fornecedor === "compativel" ? undefined : ENDERECOS[o.fornecedor]);
   if (o.fornecedor === "compativel" && !url) throw new ErroProvedor('O fornecedor "compativel" precisa do campo url.');
-  const cliente = new OpenAI({ apiKey: o.chave, ...(url ? { baseURL: url } : {}), ...(o.fetch ? { fetch: o.fetch, maxRetries: 0 } : {}) });
+  const cliente = new OpenAI({ apiKey: o.chave, ...(o.navegador ? { dangerouslyAllowBrowser: true } : {}), ...(url ? { baseURL: url } : {}), ...(o.fetch ? { fetch: o.fetch, maxRetries: 0 } : {}) });
   return {
     fornecedor: o.fornecedor, modelo: o.modelo, origem: "real",
     async completar(p) {
